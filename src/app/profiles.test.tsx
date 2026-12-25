@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { ThemeProvider } from '@aws-amplify/ui-react'
+import { mediVaultAmplifyTheme } from '../ui/amplifyTheme'
 import { ClockProvider } from './ClockContext'
 import { ProfileProvider } from './ProfileContext'
 import { SessionProvider } from './SessionContext'
@@ -11,17 +13,19 @@ import { AppRoutes } from './App'
 
 function renderFullApp(initialEntries = ['/']) {
   return render(
-    <ClockProvider>
-      <ProfileProvider>
-        <SessionProvider initialMode="sample">
-          <RemindersProvider>
-            <MemoryRouter initialEntries={initialEntries}>
-              <AppRoutes />
-            </MemoryRouter>
-          </RemindersProvider>
-        </SessionProvider>
-      </ProfileProvider>
-    </ClockProvider>,
+    <ThemeProvider theme={mediVaultAmplifyTheme}>
+      <ClockProvider>
+        <ProfileProvider>
+          <SessionProvider initialMode="sample">
+            <RemindersProvider>
+              <MemoryRouter initialEntries={initialEntries}>
+                <AppRoutes />
+              </MemoryRouter>
+            </RemindersProvider>
+          </SessionProvider>
+        </ProfileProvider>
+      </ClockProvider>
+    </ThemeProvider>,
   )
 }
 

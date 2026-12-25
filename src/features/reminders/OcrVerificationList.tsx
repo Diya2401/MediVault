@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react'
 import { CheckCircle2, FileText, PhoneCall, Pill, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { SwitchField } from '@aws-amplify/ui-react'
 import {
   DURATION_OPTIONS,
   MEAL_INSTRUCTION_LABELS,
@@ -195,23 +196,13 @@ export function OcrVerificationList({
               </div>
 
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-semibold text-[#132238]">Reminder call</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={item.callEnabled}
+                <SwitchField
+                  label="Reminder call"
+                  labelPosition="start"
+                  isChecked={item.callEnabled}
                   aria-label={`Reminder call for ${item.nameAndDosage || 'medicine'}`}
-                  onClick={() => patchItem(item.id, { callEnabled: !item.callEnabled })}
-                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                    item.callEnabled ? 'bg-[#205EB5]' : 'bg-[#CBD6E2]'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                      item.callEnabled ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
+                  onChange={(e) => patchItem(item.id, { callEnabled: e.target.checked })}
+                />
                 <button
                   type="button"
                   aria-label={`Remove ${item.nameAndDosage || 'medicine'}`}

@@ -1,4 +1,4 @@
-"""Unit tests for MediVault Halloo Converse client, phone validation, and workflow builder."""
+"""Unit tests for MediVault Halloo Converse client, phone validation, and v4 2-way workflow builder."""
 
 from __future__ import annotations
 
@@ -49,10 +49,43 @@ def test_mock_call_builds_zero_pii_bloat_context():
     assert res["initialContext"]["preferred_language"] == "gu"
 
 
-def test_workflow_graph_has_privacy_gate_and_distinct_trigger():
-    wf = build_medivault_reminder_workflow()
+def test_v4_workflow_graph_is_direct_two_way_and_no_repeat():
+    wf = build_medivault_reminder_workflow(webhook_url="https://hooks.example.org/halloo")
     nodes = wf["workflow_definition"]["nodes"]
-    assert TRIGGER_PATH == "medivault-reminder"
-    assert any(n["type"] == "startCall" and "PRIVACY GATE" in n["data"]["prompt"] for n in nodes)
+    assert TRIGGER_PATH == "medivault-outbound-reminder"
+    assert any(n["type"] == "startCall" and "NO" in n["data"]["prompt"] and "NEVER ask to verify identity" in n["data"]["prompt"] for n in nodes)
+    assert any(n["type"] == "agentNode" and n["data"]["name"] == "Two-Way Reminder Chat" and "NO REPEATS" in n["data"]["prompt"] for n in nodes)
     assert any(n["type"] == "webhook" for n in nodes)
     assert any(n["type"] == "qa" for n in nodes)
+    assert wf["workflow_configurations"]["turn_start_min_words"] == 1
+    assert "patient_name" in wf["template_context_variables"]
+    assert "reminder_type" in wf["template_context_variables"]
+    assert "caregiver_name" in wf["template_context_variables"]
+
+
+def test_webhook_adapter_accepts_direct_agent_outcome_on_callee_hangup():
+    payload = {
+        "workflow_run_id": 1687,
+        "initial_context": {
+            "internal_call_id": "local-1d0d8218",
+            "reminder_id": "direct-ae79e0",
+            "attempt_number": "1",
+        },
+        "gathered_context": {
+            "call_status": "user_hangup",
+            "reminder_status": "taken",
+            "taken_or_done": True,
+            "snooze_minutes": 0,
+            "needs_help": False,
+            "wrong_number": False,
+            "preferred_language_used": "gu",
+            "caller_sentiment": "cooperative",
+            "summary": "The caller confirmed they had completed their medication reminder in Gujarati.",
+        },
+    }
+    adapted = HallooReminderClient.adapt_webhook_payload(payload)
+    assert adapted["callStatus"] == "completed"
+    assert adapted["reminderStatus"] == "acknowledged"
+    assert adapted["takenOrDone"] is True
+    assert adapted["snoozeMinutes"] is None
+    assert adapted["preferredLanguageUsed"] == "gu"

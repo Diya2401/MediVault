@@ -1,7 +1,9 @@
+@layer amplify, theme, base, components, utilities;
 @import "@fontsource/dm-sans/400.css";
 @import "@fontsource/dm-sans/500.css";
 @import "@fontsource/dm-sans/600.css";
 @import "@fontsource/dm-sans/700.css";
+@import "@aws-amplify/ui-react/styles.css" layer(amplify);
 @import "tailwindcss";
 
 @theme {
@@ -26,7 +28,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Senior-friendly larger text mode (in-memory only) */
+  /* Senior-friendly larger text mode (in-memory only, resets on refresh) */
   html[data-text-size="large"] {
     font-size: 18px;
   }
@@ -61,6 +63,7 @@
   }
 }
 
+/* Calm surface matching live reference measurements */
 .mv-card {
   background-color: #ffffff;
   border: 1px solid #e0e7ed;
@@ -68,6 +71,7 @@
   box-shadow: 0 3px 9px rgba(32, 61, 90, 0.03), 0 1px 2px rgba(32, 61, 90, 0.02);
 }
 
+/* Soft radial glow + elliptically masked fading dot grid (no inner border!) */
 .mv-atlas-stage {
   position: relative;
   background: radial-gradient(ellipse 68% 66% at 50% 48%, #eff6fc 0%, #f8fbfe 52%, #ffffff 100%);

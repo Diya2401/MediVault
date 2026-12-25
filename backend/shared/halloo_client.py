@@ -294,9 +294,6 @@ class HallooReminderClient:
         wrong_number = _coerce_bool(
             gathered.get("wrong_number", raw_payload.get("wrong_number"))
         )
-        if raw_status.lower() == "user_hangup" and not identity_verified and not wrong_number:
-            call_status = "no_answer"
-
         raw_outcome = (
             _clean_str(gathered.get("reminder_status"))
             or _clean_str(raw_payload.get("reminder_status"))
@@ -305,20 +302,42 @@ class HallooReminderClient:
         snooze_minutes = _coerce_int(
             gathered.get("snooze_minutes", raw_payload.get("snooze_minutes"))
         )
-        if snooze_minutes is not None:
+        if snooze_minutes is not None and snooze_minutes > 0:
             snooze_minutes = max(5, min(120, snooze_minutes))
+        else:
+            snooze_minutes = None
+
+        taken_or_done = _coerce_bool(gathered.get("taken_or_done"))
+        needs_help = _coerce_bool(gathered.get("needs_help"))
+        has_real_outcome = bool(
+            taken_or_done
+            or needs_help
+            or snooze_minutes
+            or raw_outcome in ("taken", "acknowledged", "snoozed", "needs_help")
+        )
+        if (
+            raw_status.lower() == "user_hangup"
+            and not identity_verified
+            and not wrong_number
+            and not has_real_outcome
+        ):
+            call_status = "no_answer"
 
         if wrong_number:
             identity_verified = False
             reminder_status = "wrong_number"
             snooze_minutes = None
+        elif raw_outcome == "taken":
+            reminder_status = "acknowledged"
         elif raw_outcome in ("acknowledged", "snoozed", "needs_help", "missed"):
             reminder_status = raw_outcome
         elif call_status in ("no_answer", "busy", "failed"):
             reminder_status = "missed"
         elif snooze_minutes:
             reminder_status = "snoozed"
-        elif _coerce_bool(gathered.get("taken_or_done")):
+        elif needs_help:
+            reminder_status = "needs_help"
+        elif taken_or_done:
             reminder_status = "acknowledged"
         else:
             reminder_status = "completed"

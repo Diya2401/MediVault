@@ -7,7 +7,7 @@ Examples:
   # Safe local mock trigger in 2 seconds (no network / no phone dial)
   python backend/scripts/test_direct_timed_call.py --phone +919825012345 --in-seconds 2 --mode mock
 
-  # Halloo test mode at an exact IST time (no carrier phone dial; requires HALLOO_API_KEY + NEW workflow UUID)
+  # Halloo test endpoint at an exact IST time (still dials via Plivo if telephony is attached; uses workflow UUID)
   python backend/scripts/test_direct_timed_call.py --phone +919825012345 --at 20:50 --mode test
 
   # Real live phone call at an exact IST time (dials the phone automatically!)
@@ -51,6 +51,8 @@ def main() -> None:
     parser.add_argument("--patient", default="Meera Patel", help="Patient or family member name.")
     parser.add_argument("--title", default="Morning BP tablet", help="Medicine or reminder title.")
     parser.add_argument("--note", default="Please take after breakfast with water.", help="Spoken detail.")
+    parser.add_argument("--type", dest="reminder_type", choices=("medicine", "reading", "visit"), default="medicine", help="Reminder type.")
+    parser.add_argument("--caregiver", default="", help="Optional family/caregiver name for follow-up.")
     parser.add_argument("--lang", choices=("hi", "gu", "en"), default="gu", help="Preferred call language.")
     parser.add_argument("--mode", choices=("mock", "test", "live"), default="mock", help="Call mode (mock | test | live).")
     parser.add_argument("--workflow-uuid", default=os.environ.get("HALLOO_WORKFLOW_UUID", ""), help="NEW MediVault workflow UUID.")
@@ -104,12 +106,26 @@ def main() -> None:
         "patientName": args.patient,
         "title": args.title,
         "spokenNote": args.note,
-        "reminderType": "medicine",
+        "reminderType": args.reminder_type,
+        "caregiverName": args.caregiver,
         "phoneNumber": phone,
         "language": args.lang,
         "timeOfDay": target_dt.strftime("%H:%M"),
     }
     client = HallooReminderClient(cfg)
+    # Include Agent 148's exact dynamic template variables for personalized 2-way calls
+    lang_full = {"gu": "Gujarati", "hi": "Hindi", "en": "English"}.get(args.lang, "English")
+    agent_148_vars = {
+        "patient_name": args.patient,
+        "reminder_type": args.reminder_type,
+        "language": lang_full,
+        "medicine_name": args.title,
+        "scheduled_time": target_dt.strftime("%I:%M %p").lstrip("0"),
+        "meal_instruction": args.note,
+        "caregiver_name": args.caregiver,
+    }
+    orig_build = client.build_initial_context
+    client.build_initial_context = lambda **kw: {**orig_build(**kw), **agent_148_vars}  # type: ignore[method-assign]
     try:
         result = client.initiate_reminder_call(
             call_id=f"local-{uuid.uuid4().hex[:8]}",
