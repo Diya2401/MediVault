@@ -1,0 +1,300 @@
+import type { Region } from './models'
+
+export type BodyView = 'front' | 'back'
+
+export interface RegionMeta {
+  id: Region
+  label: string
+  shortLabel: string
+  folderHint: string
+  views: BodyView[] // empty for 'general'
+  side: 'center' | 'patient-left' | 'patient-right' | 'general'
+  accent: string // solid non-semantic highlight color matching live reference
+  accentDeep: string
+  accentTint: string // soft tint for pill circles & icon squares
+  accentInk: string // accessible text/icon ink on tint
+  keywords: string[]
+}
+
+export const REGIONS: readonly RegionMeta[] = [
+  {
+    id: 'head',
+    label: 'Head',
+    shortLabel: 'Head',
+    folderHint: 'Brain, eye & ENT',
+    views: ['front', 'back'],
+    side: 'center',
+    accent: '#8a68ef',
+    accentDeep: '#6c48d8',
+    accentTint: '#ece7fc',
+    accentInk: '#5c41a8',
+    keywords: ['brain', 'skull', 'eye', 'ent', 'ear', 'sinus', 'headache', 'migraine', 'mri'],
+  },
+  {
+    id: 'neck',
+    label: 'Neck',
+    shortLabel: 'Neck',
+    folderHint: 'Neck & cervical care',
+    views: ['front', 'back'],
+    side: 'center',
+    accent: '#6366f1',
+    accentDeep: '#4849d4',
+    accentTint: '#eceeff',
+    accentInk: '#3d3eab',
+    keywords: ['throat', 'thyroid', 'cervical', 'neck pain'],
+  },
+  {
+    id: 'chest',
+    label: 'Chest',
+    shortLabel: 'Chest',
+    folderHint: 'Heart & lungs',
+    views: ['front'],
+    side: 'center',
+    accent: '#f05c78',
+    accentDeep: '#d93f5d',
+    accentTint: '#fde5e9',
+    accentInk: '#a8344b',
+    keywords: ['heart', 'lung', 'thorax', 'cardiac', 'ecg', 'cardiology', 'x-ray'],
+  },
+  {
+    id: 'upper-back',
+    label: 'Upper back',
+    shortLabel: 'Upper back',
+    folderHint: 'Upper spine & shoulders',
+    views: ['back'],
+    side: 'center',
+    accent: '#4f7cf0',
+    accentDeep: '#3560d4',
+    accentTint: '#e5edfe',
+    accentInk: '#2849a6',
+    keywords: ['upper back', 'shoulder blade', 'thoracic', 'spine', 'upper spine', 'back pain'],
+  },
+  {
+    id: 'lower-back',
+    label: 'Lower back',
+    shortLabel: 'Lower back',
+    folderHint: 'Back pain & lower spine',
+    views: ['back'],
+    side: 'center',
+    accent: '#0d9488',
+    accentDeep: '#09756b',
+    accentTint: '#daf4f1',
+    accentInk: '#09645b',
+    keywords: ['lower back', 'back pain', 'lumbar', 'slip disc', 'sciatica', 'spine', 'waist'],
+  },
+  {
+    id: 'abdomen',
+    label: 'Abdomen',
+    shortLabel: 'Abdomen',
+    folderHint: 'Stomach & liver',
+    views: ['front'],
+    side: 'center',
+    accent: '#12b59a',
+    accentDeep: '#0c947d',
+    accentTint: '#d9f3ef',
+    accentInk: '#0c7866',
+    keywords: ['stomach', 'belly', 'tummy', 'liver', 'kidney', 'digestive', 'ultrasound', 'gas'],
+  },
+  {
+    id: 'hips',
+    label: 'Hip & pelvis',
+    shortLabel: 'Hip & pelvis',
+    folderHint: 'Hip & joint scans',
+    views: ['front', 'back'],
+    side: 'center',
+    accent: '#8e6bc8',
+    accentDeep: '#714eae',
+    accentTint: '#f2edfb',
+    accentInk: '#56378f',
+    keywords: ['pelvis', 'hip', 'hips', 'hip pain', 'waist'],
+  },
+  {
+    id: 'ra',
+    label: 'Right arm',
+    shortLabel: 'Right arm',
+    folderHint: 'Shoulder, elbow & arm',
+    views: ['front', 'back'],
+    side: 'patient-right',
+    accent: '#3b82c4',
+    accentDeep: '#2867a6',
+    accentTint: '#e7f2fc',
+    accentInk: '#1d5286',
+    keywords: ['r arm', 'right shoulder', 'right elbow', 'right forearm'],
+  },
+  {
+    id: 'la',
+    label: 'Left arm',
+    shortLabel: 'Left arm',
+    folderHint: 'Shoulder, elbow & arm',
+    views: ['front', 'back'],
+    side: 'patient-left',
+    accent: '#4f7fd6',
+    accentDeep: '#3764b8',
+    accentTint: '#ebf1fd',
+    accentInk: '#244c96',
+    keywords: ['l arm', 'left shoulder', 'left elbow', 'left forearm'],
+  },
+  {
+    id: 'rh',
+    label: 'Right hand',
+    shortLabel: 'Right hand',
+    folderHint: 'Wrist & fingers',
+    views: ['front', 'back'],
+    side: 'patient-right',
+    accent: '#0e9aa7',
+    accentDeep: '#0a7c87',
+    accentTint: '#e4f5f7',
+    accentInk: '#09636c',
+    keywords: ['r hand', 'right wrist', 'right fingers'],
+  },
+  {
+    id: 'lh',
+    label: 'Left hand',
+    shortLabel: 'Left hand',
+    folderHint: 'Wrist & fingers',
+    views: ['front', 'back'],
+    side: 'patient-left',
+    accent: '#2b8fb8',
+    accentDeep: '#1e7094',
+    accentTint: '#e6f3f9',
+    accentInk: '#175a76',
+    keywords: ['l hand', 'left wrist', 'left fingers'],
+  },
+  {
+    id: 'rt',
+    label: 'Right thigh',
+    shortLabel: 'Right thigh',
+    folderHint: 'Right upper leg',
+    views: ['front', 'back'],
+    side: 'patient-right',
+    accent: '#5982b8',
+    accentDeep: '#416699',
+    accentTint: '#ebf1f8',
+    accentInk: '#2e4e78',
+    keywords: ['r thigh', 'right upper leg'],
+  },
+  {
+    id: 'lt',
+    label: 'Left thigh',
+    shortLabel: 'Left thigh',
+    folderHint: 'Left upper leg',
+    views: ['front', 'back'],
+    side: 'patient-left',
+    accent: '#6e7fc2',
+    accentDeep: '#5162a6',
+    accentTint: '#edeff9',
+    accentInk: '#3b4b85',
+    keywords: ['l thigh', 'left upper leg'],
+  },
+  {
+    id: 'rk',
+    label: 'Right knee',
+    shortLabel: 'Right knee',
+    folderHint: 'Knee & physio',
+    views: ['front', 'back'],
+    side: 'patient-right',
+    accent: '#3c7ce0',
+    accentDeep: '#2560bf',
+    accentTint: '#e4eefc',
+    accentInk: '#1d4c98',
+    keywords: ['r knee', 'knee pain', 'ortho'],
+  },
+  {
+    id: 'lk',
+    label: 'Left knee',
+    shortLabel: 'Left knee',
+    folderHint: 'Knee & physio',
+    views: ['front', 'back'],
+    side: 'patient-left',
+    accent: '#4388f2',
+    accentDeep: '#2a6bd1',
+    accentTint: '#e1ecfd',
+    accentInk: '#2a58a3',
+    keywords: ['l knee', 'knee pain', 'ortho', 'physio'],
+  },
+  {
+    id: 'rl',
+    label: 'Right lower leg',
+    shortLabel: 'R. lower leg',
+    folderHint: 'Calf, shin & ankle',
+    views: ['front', 'back'],
+    side: 'patient-right',
+    accent: '#4c8bae',
+    accentDeep: '#366e8f',
+    accentTint: '#e8f2f7',
+    accentInk: '#285570',
+    keywords: ['r leg', 'right calf', 'right shin', 'right ankle'],
+  },
+  {
+    id: 'll',
+    label: 'Left lower leg',
+    shortLabel: 'L. lower leg',
+    folderHint: 'Calf, shin & ankle',
+    views: ['front', 'back'],
+    side: 'patient-left',
+    accent: '#5d86b8',
+    accentDeep: '#436a9b',
+    accentTint: '#ebf1f8',
+    accentInk: '#31527b',
+    keywords: ['l leg', 'left calf', 'left shin', 'left ankle'],
+  },
+  {
+    id: 'rf',
+    label: 'Right foot',
+    shortLabel: 'Right foot',
+    folderHint: 'Heel & foot',
+    views: ['front', 'back'],
+    side: 'patient-right',
+    accent: '#6778b8',
+    accentDeep: '#4b5b9a',
+    accentTint: '#edeff8',
+    accentInk: '#394678',
+    keywords: ['r foot', 'right toes', 'heel'],
+  },
+  {
+    id: 'lf',
+    label: 'Left foot',
+    shortLabel: 'Left foot',
+    folderHint: 'Heel & foot',
+    views: ['front', 'back'],
+    side: 'patient-left',
+    accent: '#7a72c4',
+    accentDeep: '#5c54a6',
+    accentTint: '#f0eefa',
+    accentInk: '#474085',
+    keywords: ['l foot', 'left toes', 'heel'],
+  },
+  {
+    id: 'general',
+    label: 'General',
+    shortLabel: 'General',
+    folderHint: 'Blood & sugar tests',
+    views: [],
+    side: 'general',
+    accent: '#52657a',
+    accentDeep: '#3a4c60',
+    accentTint: '#edf2f6',
+    accentInk: '#334659',
+    keywords: ['whole body', 'routine', 'blood test', 'sugar', 'diabetes', 'hba1c', 'cbc', 'lab'],
+  },
+] as const
+
+export const REGION_MAP: Record<Region, RegionMeta> = Object.fromEntries(
+  REGIONS.map((r) => [r.id, r]),
+) as Record<Region, RegionMeta>
+
+export const BODY_REGIONS: readonly RegionMeta[] = REGIONS.filter((r) => r.id !== 'general')
+
+export function isValidRegion(value: string): value is Region {
+  return Object.prototype.hasOwnProperty.call(REGION_MAP, value)
+}
+
+export function getRegionLabel(id: Region): string {
+  return REGION_MAP[id].label
+}
+
+export function getRegionAriaLabel(id: Region, count: number): string {
+  const name = REGION_MAP[id].label
+  if (count === 0) return `${name}, no records`
+  return `${name}, ${count} ${count === 1 ? 'record' : 'records'}`
+}

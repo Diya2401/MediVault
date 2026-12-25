@@ -1,0 +1,80 @@
+name: Deploy MediVault (AWS CDK + S3/CloudFront)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_frontend:
+        description: Build and sync dist/ to S3 + invalidate CloudFront
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+
+jobs:
+  deploy-infra:
+    name: Deploy CDK Stacks
+    runs-on: ubuntu-latest
+    outputs:
+      api_url: ${{ steps.outputs.outputs.api_url }}
+      user_pool_id: ${{ steps.outputs.outputs.user_pool_id }}
+      client_id: ${{ steps.outputs.outputs.client_id }}
+      web_bucket: ${{ steps.outputs.outputs.web_bucket }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - run: npm install -g aws-cdk
+      - run: pip install -r infra/requirements.txt
+      - working-directory: infra
+        run: cdk deploy --all --require-approval never --outputs-file cdk-outputs.json
+      - id: outputs
+        working-directory: infra
+        run: |
+          python -c "
+          import json, os
+          d = json.load(open('cdk-outputs.json'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f\"api_url={d.get('MediVaultApiStack', {}).get('HttpApiUrl', '')}\n\")
+              f.write(f\"user_pool_id={d.get('MediVaultAuthStack', {}).get('UserPoolId', '')}\n\")
+              f.write(f\"client_id={d.get('MediVaultAuthStack', {}).get('UserPoolClientId', '')}\n\")
+              f.write(f\"web_bucket={d.get('MediVaultWebStack', {}).get('WebBucketName', '')}\n\")
+          "
+
+  deploy-web:
+    name: Build & Publish React Frontend
+    needs: deploy-infra
+    if: ${{ inputs.deploy_frontend }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - run: npm ci
+      - env:
+          VITE_API_MODE: aws
+          VITE_AWS_REGION: ${{ env.AWS_REGION }}
+          VITE_API_URL: ${{ needs.deploy-infra.outputs.api_url }}
+          VITE_COGNITO_USER_POOL_ID: ${{ needs.deploy-infra.outputs.user_pool_id }}
+          VITE_COGNITO_CLIENT_ID: ${{ needs.deploy-infra.outputs.client_id }}
+        run: npm run build
+      - run: aws s3 sync dist/ "s3://${{ needs.deploy-infra.outputs.web_bucket }}/" --delete
