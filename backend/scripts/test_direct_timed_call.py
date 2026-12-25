@@ -1,4 +1,4 @@
-"""Direct local on-time Halloo Converse reminder call tester (NO AWS required).
+"""Direct local on-time Halloo Converse reminder call tester.
 
 Use this to verify an actual scheduled outbound voice call firing automatically
 at a chosen IST clock time without clicking a button when the time arrives.

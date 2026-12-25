@@ -1,8 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
-import { ThemeProvider } from '@aws-amplify/ui-react'
-import { mediVaultAmplifyTheme } from '../ui/amplifyTheme'
 import { ClockProvider } from './ClockContext'
 import { ProfileProvider } from './ProfileContext'
 import { SessionProvider } from './SessionContext'
@@ -92,21 +90,19 @@ export function AppRoutes() {
 
 export function App() {
   return (
-    <ThemeProvider theme={mediVaultAmplifyTheme}>
-      <AppErrorBoundary>
-        <ClockProvider>
-          <ProfileProvider>
-            <SessionProvider initialMode="sample">
-              <RemindersProvider>
-                <HashRouter>
-                  <AppRoutes />
-                </HashRouter>
-              </RemindersProvider>
-            </SessionProvider>
-          </ProfileProvider>
-        </ClockProvider>
-      </AppErrorBoundary>
-    </ThemeProvider>
+    <AppErrorBoundary>
+      <ClockProvider>
+        <ProfileProvider>
+          <SessionProvider initialMode="sample">
+            <RemindersProvider>
+              <HashRouter>
+                <AppRoutes />
+              </HashRouter>
+            </RemindersProvider>
+          </SessionProvider>
+        </ProfileProvider>
+      </ClockProvider>
+    </AppErrorBoundary>
   )
 }
 export default App

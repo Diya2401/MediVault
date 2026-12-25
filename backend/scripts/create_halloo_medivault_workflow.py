@@ -87,7 +87,7 @@ def build_medivault_reminder_workflow(
     resolved_webhook = (
         cleaned_webhook
         if cleaned_webhook
-        else "https://your-api-gateway.execute-api.ap-south-1.amazonaws.com/webhooks/halloo"
+        else "https://your-webhook-host.example.com/webhooks/halloo"
     )
 
     nodes: list[dict[str, Any]] = [
@@ -236,7 +236,7 @@ def build_medivault_reminder_workflow(
             "type": "webhook",
             "position": {"x": 920, "y": 240},
             "data": {
-                "name": "Sync Outcome to MediVault AWS Webhook",
+                "name": "Sync Outcome to MediVault Webhook",
                 "enabled": webhook_enabled,
                 "http_method": "POST",
                 "endpoint_url": resolved_webhook,
@@ -401,7 +401,7 @@ def main() -> None:
                 headers=headers,
                 json={
                     "name": "MediVault Webhook Bearer",
-                    "description": "Bearer authentication for MediVault AWS API Gateway webhook.",
+                    "description": "Bearer authentication for MediVault webhook.",
                     "credential_type": "bearer_token",
                     "credential_data": {"token": webhook_secret},
                 },

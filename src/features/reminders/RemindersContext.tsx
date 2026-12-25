@@ -14,8 +14,6 @@ import {
   makeRemindersForProfile,
   type ProfileReminderState,
 } from '../../data/familyFixtures'
-import { isAwsApiEnabled } from '../../api/config'
-import { mediVaultApi } from '../../api/client'
 import { useClock } from '../../app/ClockContext'
 import { ProfileContext } from '../../app/profileStore'
 import { RemindersContext, type DoseUpdatePatch, type NewReminderInput } from './remindersStore'
@@ -27,7 +25,6 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
   const profileCtx = useContext(ProfileContext)
   const activeProfile = profileCtx?.activeProfile ?? INITIAL_FAMILY_PROFILES[0]
   const activeProfileId = activeProfile.id
-  const cloudConnected = isAwsApiEnabled()
 
   const [byProfile, setByProfile] = useState<Record<string, ProfileReminderState>>(() => ({
     aarav: makeRemindersForProfile('aarav'),
@@ -49,11 +46,6 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
 
   const addReminder = useCallback(
     async (input: NewReminderInput) => {
-      if (cloudConnected) {
-        const res = await mediVaultApi.createReminder(input)
-        updateCurrent((st) => ({ ...st, reminders: [res.reminder, ...st.reminders] }))
-        return
-      }
       const created: VoiceReminder = {
         ...input,
         id: `rem-${Math.random().toString(36).slice(2, 8)}`,
@@ -62,37 +54,30 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
       }
       updateCurrent((st) => ({ ...st, reminders: [created, ...st.reminders] }))
     },
-    [cloudConnected, nowMs, updateCurrent],
+    [nowMs, updateCurrent],
   )
 
   const toggleReminder = useCallback(
     async (id: string) => {
-      const target = current.reminders.find((r) => r.id === id)
-      if (!target) return
-      const nextStatus: 'active' | 'paused' = target.status === 'active' ? 'paused' : 'active'
-      if (cloudConnected) {
-        await mediVaultApi.updateReminderStatus(id, nextStatus)
-      }
       updateCurrent((st) => ({
         ...st,
-        reminders: st.reminders.map((r) => (r.id === id ? { ...r, status: nextStatus } : r)),
+        reminders: st.reminders.map((r) =>
+          r.id === id ? { ...r, status: r.status === 'active' ? 'paused' : 'active' } : r,
+        ),
       }))
     },
-    [cloudConnected, current.reminders, updateCurrent],
+    [updateCurrent],
   )
 
   const removeReminder = useCallback(
     async (id: string) => {
-      if (cloudConnected) {
-        await mediVaultApi.deleteReminder(id)
-      }
       updateCurrent((st) => ({
         ...st,
         reminders: st.reminders.filter((r) => r.id !== id),
         callLogs: st.callLogs.filter((c) => c.reminderId !== id),
       }))
     },
-    [cloudConnected, updateCurrent],
+    [updateCurrent],
   )
 
   const saveDetectedMedicines = useCallback(
@@ -121,31 +106,12 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
             dayStatuses: {},
             dayTimeOverrides: {},
           })
-          if (cloudConnected && item.callEnabled) {
-            await mediVaultApi.createReminder({
-              title: cleanName,
-              spokenNote: `Reminder to take ${cleanName} (${item.mealInstruction.replace('-', ' ')}).`,
-              reminderType: 'medicine',
-              patientName: activeProfile.name,
-              caregiverName: 'Aarav Patel',
-              phoneNumber,
-              language: item.language,
-              scheduleType: 'daily',
-              timeOfDay: time,
-              weekdays: [],
-              durationType: item.durationType,
-              startDate: item.startDate,
-              endDate: resolvedEndDate,
-              maxRetries: 1,
-              retryDelayMinutes: 10,
-            })
-          }
         }
       }
       updateCurrent((st) => ({ ...st, doses: [...st.doses, ...createdDoses] }))
       return createdDoses.length
     },
-    [activeProfile.name, cloudConnected, updateCurrent],
+    [updateCurrent],
   )
 
   const updateDose = useCallback(
@@ -252,7 +218,7 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
         snoozeDose(dose.id, dayKey, minutes)
         return
       }
-      setDoseDayStatus(dose.id, dayKey, 'completed', 'Confirmed during test voice call.')
+      setDoseDayStatus(dose.id, dayKey, 'completed', 'Confirmed during call preview.')
     },
     [setDoseDayStatus, snoozeDose],
   )
@@ -262,7 +228,6 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
       reminders: current.reminders,
       doses: current.doses,
       callLogs: current.callLogs,
-      cloudConnected,
       addReminder,
       toggleReminder,
       removeReminder,
@@ -277,7 +242,6 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
       current.reminders,
       current.doses,
       current.callLogs,
-      cloudConnected,
       addReminder,
       toggleReminder,
       removeReminder,

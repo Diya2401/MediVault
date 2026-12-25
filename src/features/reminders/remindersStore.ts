@@ -26,7 +26,6 @@ export interface RemindersContextValue {
   reminders: VoiceReminder[]
   doses: ScheduledDose[]
   callLogs: ReminderCallLog[]
-  cloudConnected: boolean
   addReminder: (input: NewReminderInput) => Promise<void>
   toggleReminder: (id: string) => Promise<void>
   removeReminder: (id: string) => Promise<void>

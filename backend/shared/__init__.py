@@ -1,1 +1,1 @@
-"""Shared AWS, security, scheduling, and Halloo Converse modules for MediVault."""
+"""Shared security, time, and Halloo Converse helpers for MediVault local scripts."""

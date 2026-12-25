@@ -1,6 +1,5 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Badge as AmplifyBadge, Divider } from '@aws-amplify/ui-react'
 import {
   Activity,
   BellRing,
@@ -21,7 +20,7 @@ import { INITIAL_FAMILY_PROFILES } from '../domain/profiles'
 import { ProfileContext } from './profileStore'
 import { AddFamilyMemberModal } from './AddFamilyMemberModal'
 import { useSession, type SessionMode } from './SessionContext'
-import { ConfirmDialog, ToastViewport } from '../ui/primitives'
+import { Badge, ConfirmDialog, ToastViewport } from '../ui/primitives'
 import { UploadModal } from '../features/records/UploadModal'
 import { ReadingFormModal } from '../features/tracking/ReadingFormModal'
 import { PackBuilderModal } from '../features/sharing/PackBuilderModal'
@@ -265,9 +264,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           {selected ? (
                             <Check className="h-4 w-4 shrink-0 text-[#205EB5]" aria-hidden="true" />
                           ) : (
-                            <AmplifyBadge size="small" variation="info">
-                              {member.relation}
-                            </AmplifyBadge>
+                            <Badge tone="blue">{member.relation}</Badge>
                           )}
                         </button>
                       )
@@ -287,7 +284,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </button>
                   </div>
 
-                  <Divider className="my-1.5" />
+                  <div className="my-1.5 border-t border-[#EEF2F6]" />
 
                   <div className="flex flex-col gap-0.5 py-1">
                     <button

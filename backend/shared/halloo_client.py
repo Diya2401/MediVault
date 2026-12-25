@@ -1,7 +1,6 @@
 """Halloo Converse Voice AI client & webhook adapter for MediVault reminders.
 
-Zero external HTTP dependencies (uses Python stdlib urllib.request) so AWS Lambda
-deploys cleanly with Python 3.12 runtime built-ins only.
+Zero external HTTP dependencies (uses Python stdlib urllib.request only).
 """
 
 from __future__ import annotations

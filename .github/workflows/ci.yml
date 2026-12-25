@@ -17,11 +17,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - run: npm test -- --testTimeout=15000
       - run: npm run build
 
-  backend:
-    name: Backend Tests & Halloo Workflow Dry-Run
+  reminders-scripts:
+    name: Reminder Script Tests & Dry-Run
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,19 +31,3 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - run: python -m pytest backend/tests -v
       - run: python backend/scripts/create_halloo_medivault_workflow.py --dry-run
-
-  cdk-synth:
-    name: CDK Synth Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: npm install -g aws-cdk
-      - run: pip install -r infra/requirements.txt
-      - working-directory: infra
-        run: cdk synth

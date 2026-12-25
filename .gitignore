@@ -13,11 +13,9 @@ coverage
 **/.env.*
 !**/.env.example
 
-# Python & CDK build artifacts
+# Python & local build artifacts
 __pycache__/
 *.py[cod]
 .pytest_cache/
-cdk.out/
-cdk-outputs.json
 *.tsbuildinfo
 *.zip
