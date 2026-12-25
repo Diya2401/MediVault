@@ -262,7 +262,7 @@ export function buildLocalDayStrip(baseMs: number, count = 7): Array<{
 export function buildSpokenScriptPreview(
   dose: ScheduledDose,
   timeLabel: string,
-  patientName = 'Aarav',
+  patientName = 'Anjali',
 ): string {
   const firstName = patientName.trim().split(/\s+/)[0] || 'there'
   const meal = MEAL_INSTRUCTION_LABELS[dose.mealInstruction]
@@ -394,7 +394,7 @@ export const INITIAL_REMINDERS: VoiceReminder[] = [
     title: 'Blood sugar check',
     spokenNote: 'Check fasting blood sugar before breakfast and log it.',
     reminderType: 'reading',
-    patientName: 'Aarav Patel',
+    patientName: 'Anjali Patel',
     caregiverName: 'Priya Patel',
     phoneNumber: '+919825012345',
     language: 'en',
@@ -414,7 +414,7 @@ export const INITIAL_REMINDERS: VoiceReminder[] = [
     title: 'Dr. Rajesh Mehta appointment',
     spokenNote: 'Carry your Knee and back Visit Pack for your 11 AM visit.',
     reminderType: 'appointment',
-    patientName: 'Aarav Patel',
+    patientName: 'Anjali Patel',
     caregiverName: 'Priya Patel',
     phoneNumber: '+919825012345',
     language: 'gu',

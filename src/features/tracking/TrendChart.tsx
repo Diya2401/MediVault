@@ -16,6 +16,7 @@ import { UI_COPY } from '../../data/fixtures'
 import { Button, EmptyState } from '../../ui/primitives'
 
 interface TrendChartProps {
+  compact?: boolean
   metric: MetricKey
   readings: readonly Reading[] // already filtered and sorted ascending by measuredAt
   onAddReading: () => void
@@ -50,7 +51,7 @@ function formatSigned(n: number, decimals = 0): string {
   return rounded > 0 ? `+${rounded}` : `${rounded}`
 }
 
-export function TrendChart({ metric, readings, onAddReading }: TrendChartProps) {
+export function TrendChart({ metric, readings, onAddReading, compact = false }: TrendChartProps) {
   const meta = METRIC_META[metric]
 
   if (readings.length === 0) {
@@ -150,7 +151,7 @@ export function TrendChart({ metric, readings, onAddReading }: TrendChartProps) 
       </div>
 
       {/* Neutral descriptive summary (no medical thresholds or red/green ratings) */}
-      {!single && (
+      {!compact && !single && (
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div className="rounded-xl bg-[#f5f8fa] px-3.5 py-2.5">
             <p className="text-xs font-medium text-[#58697e]">Entries shown</p>
@@ -254,7 +255,7 @@ export function TrendChart({ metric, readings, onAddReading }: TrendChartProps) 
         </ResponsiveContainer>
       </div>
 
-      {!single && (
+      {!compact && !single && (
         <p className="mt-2 text-xs text-[#58697e]">
           Values shown as recorded only (no doctor advice or health ratings). Check the table below for exact dates and times.
         </p>

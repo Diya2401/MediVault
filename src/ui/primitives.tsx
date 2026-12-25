@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { X, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ToastItem } from '../app/SessionContext'
 
@@ -13,6 +13,7 @@ export function Button({
   size = 'md',
   className = '',
   type = 'button',
+  children,
   ...props
 }: ButtonProps) {
   const base =
@@ -31,9 +32,12 @@ export function Button({
   return (
     <button
       type={type}
-      className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
+      className={`vault-button vault-button--${variant} ${base} ${sizes[size]} ${variants[variant]} ${className}`}
       {...props}
-    />
+    >
+      {children}
+      {variant === 'primary' && <span className="button-dot" aria-hidden="true"><ChevronRight size={14} /></span>}
+    </button>
   )
 }
 

@@ -30,16 +30,16 @@ function renderFullApp(initialEntries = ['/']) {
 }
 
 describe('Family profiles switching and creation', () => {
-  test('switches seamlessly between Aarav, Grandmother (Meera), and Grandfather (Kantilal)', async () => {
+  test('switches seamlessly between Anjali, Grandmother (Meera), and Grandfather (Kantilal)', async () => {
     const user = userEvent.setup()
     renderFullApp(['/'])
 
-    // Starts on Aarav Patel (Self)
+    // Starts on Anjali Patel (Self)
     expect(screen.getByRole('heading', { name: 'My health records' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Head, 3 records' })).toBeInTheDocument()
 
     // Switch to Grandmother (Meera Patel)
-    await user.click(screen.getByRole('button', { name: /Aarav Patel/i }))
+    await user.click(screen.getByRole('button', { name: /Anjali Patel/i }))
     const menu = await screen.findByRole('menu', { name: 'Profile and settings' })
     await user.click(within(menu).getByRole('menuitemradio', { name: /Meera Patel/i }))
 
@@ -61,11 +61,32 @@ describe('Family profiles switching and creation', () => {
     expect(screen.getByText('Atorvastatin 10mg')).toBeInTheDocument()
   })
 
+  test('keeps saved readings and unfinished entries scoped to the active profile', async () => {
+    const user = userEvent.setup()
+    renderFullApp()
+    await user.click(screen.getByRole('button', { name: /^Add reading for Pulse/ }))
+    let editor = screen.getByRole('region', { name: 'Add reading' })
+    await user.type(within(editor).getByLabelText(/Pulse/), '83')
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: /Add reading for Pulse, latest 83 bpm/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /^Add reading for Weight/ }))
+    editor = screen.getByRole('region', { name: 'Add reading' })
+    await user.type(within(editor).getByLabelText(/Weight/), '73.4')
+    await user.click(screen.getByRole('button', { name: /Anjali Patel/i }))
+    await user.click(screen.getByRole('menuitemradio', { name: /Meera Patel/i }))
+    expect(screen.queryByRole('region', { name: 'Add reading' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add reading for Pulse, latest 83 bpm/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Meera Patel/i }))
+    await user.click(screen.getByRole('menuitemradio', { name: /Anjali Patel/i }))
+    expect(screen.getByRole('button', { name: /Add reading for Pulse, latest 83 bpm/ })).toBeInTheDocument()
+  })
+
   test('adds a new family member profile and opens their empty vault', async () => {
     const user = userEvent.setup()
     renderFullApp(['/'])
 
-    await user.click(screen.getByRole('button', { name: /Aarav Patel/i }))
+    await user.click(screen.getByRole('button', { name: /Anjali Patel/i }))
     const menu = await screen.findByRole('menu', { name: 'Profile and settings' })
     await user.click(within(menu).getByRole('menuitem', { name: /Add family member/i }))
 

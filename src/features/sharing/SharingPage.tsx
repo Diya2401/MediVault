@@ -36,7 +36,7 @@ export function SharingPage() {
             Visit Pack
           </h1>
           <p className="mt-0.5 text-[15px] text-[#43566C]">
-            Pick exact reports and readings to share for a doctor visit or with family.
+            Group reports and readings for your next appointment.
           </p>
         </div>
         <Button variant="primary" onClick={() => openPackModal()} className="min-h-11 px-5 text-[15px]">
@@ -85,11 +85,8 @@ export function SharingPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link to={`/pack/${pack.id}`}>
-                      <Button variant="secondary" size="sm" className="min-h-10 px-4">
-                        Open pack
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                      </Button>
+                    <Link to={`/pack/${pack.id}`} className="pack-open-link">
+                      Open pack <ChevronRight size={16} />
                     </Link>
                     <Button
                       variant="primary"

@@ -20,12 +20,16 @@ import { useClock } from '../../app/ClockContext'
 import { useSession } from '../../app/SessionContext'
 import { Badge, Button, ConfirmDialog } from '../../ui/primitives'
 import { Pagination, usePagedList } from '../../ui/Pagination'
+import { useSearchParams } from 'react-router-dom'
+import { ReadingEditor } from './ReadingEditor'
 import { TrendChart } from './TrendChart'
 
 export function TrackingPage() {
   const { nowMs } = useClock()
   const { session, openReadingModal, removeItem, pushToast } = useSession()
-  const [selectedMetric, setSelectedMetric] = useState<MetricKey>('bp')
+  const [params, setParams] = useSearchParams()
+  const selectedMetric = METRIC_ORDER.find((metric) => metric === params.get('metric')) ?? 'bp'
+  const setSelectedMetric = (metric: MetricKey) => setParams({ metric }, { replace: true })
   const [windowRange, setWindowRange] = useState<TimeWindow>('all')
   const [deletingReading, setDeletingReading] = useState<Reading | null>(null)
   const tableRef = useRef<HTMLElement>(null)
@@ -71,6 +75,8 @@ export function TrackingPage() {
           Add reading
         </Button>
       </div>
+
+      <ReadingEditor />
 
       {/* Latest values per metric */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -118,24 +124,7 @@ export function TrackingPage() {
 
       {/* Filter toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DBE4EE] bg-white px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Select metric">
-          {METRIC_ORDER.map((metric) => (
-            <button
-              key={metric}
-              type="button"
-              aria-pressed={selectedMetric === metric}
-              onClick={() => setSelectedMetric(metric)}
-              className={`min-h-9 cursor-pointer rounded-xl px-3 py-1.5 text-sm font-medium transition-colors ${
-                selectedMetric === metric
-                  ? 'bg-[#205EB5] text-white'
-                  : 'bg-[#F4F7FB] text-[#52657A] hover:bg-[#EAF3FF] hover:text-[#15263F]'
-              }`}
-            >
-              {METRIC_META[metric].shortLabel}
-            </button>
-          ))}
-        </div>
-
+        <h2 className="text-lg font-semibold">Reading history</h2>
         <div
           className="inline-flex rounded-xl border border-[#DBE4EE] bg-[#F4F7FB] p-0.5"
           role="group"

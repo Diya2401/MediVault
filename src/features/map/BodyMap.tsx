@@ -35,9 +35,9 @@ function layoutCallouts(
     .sort((a, b) => a.anchorY - b.anchorY)
 
   const spread = (items: RegionShape[], side: 'left' | 'right'): PositionedCallout[] => {
-    const minGap = 68
-    const minY = 66
-    const maxY = 735
+    const minGap = 58
+    const minY = 58
+    const maxY = 740
     const ys = items.map((s) => Math.max(minY, Math.min(maxY, s.anchorY)))
 
     for (let i = 1; i < ys.length; i += 1) {
@@ -99,15 +99,9 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
   return (
     <section
       aria-label="Interactive body map"
-      className="mv-card flex flex-col p-6 sm:p-7"
+      className="body-atlas"
     >
-      {/* Header matching live reference rhythm */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[22px] font-bold tracking-tight text-[#17283e]">Body map</h2>
-          <p className="mt-0.5 text-[15px] text-[#58697e]">{UI_COPY.bodyMapPrompt}</p>
-        </div>
-        <div className="flex items-center gap-2">
+      <div className="atlas-tools">
           <div
             role="group"
             aria-label="Body map view"
@@ -133,20 +127,19 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
             type="button"
             aria-pressed={showListMode}
             onClick={() => setShowListMode((prev) => !prev)}
-            className="hidden min-h-10 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#f0f3f6] px-3 py-1 text-xs font-semibold text-[#58697e] hover:bg-[#e5ecf3] hover:text-[#17283e] sm:inline-flex"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#f0f3f6] px-3 py-1 text-xs font-semibold text-[#58697e] hover:bg-[#e5ecf3] hover:text-[#17283e] sm:inline-flex"
             title="Switch between body map and list"
           >
             {showListMode ? <User className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
             {showListMode ? 'Map' : 'List'}
           </button>
-        </div>
       </div>
 
       {!useTextListFallback ? (
         <div className="mv-atlas-stage relative mx-auto mt-2 w-full">
           <svg
-            viewBox={`-175 0 ${ATLAS_WIDTH + 350} ${ATLAS_HEIGHT}`}
-            className="relative z-10 mx-auto block h-auto w-full max-w-[620px] select-none"
+            viewBox={`-175 10 ${ATLAS_WIDTH + 350} ${ATLAS_HEIGHT - 16}`}
+            className="relative z-10 mx-auto block h-auto w-full max-w-[740px] select-none"
             role="img"
             aria-label={`${view === 'front' ? 'Front' : 'Back'} body map with ${occupiedCount} occupied ${occupiedCount === 1 ? 'region' : 'regions'}`}
           >
@@ -164,12 +157,17 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
                   <stop offset="100%" stopColor={region.accentDeep} />
                 </linearGradient>
               ))}
+              <radialGradient id="mv-ground-shadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#94a8be" stopOpacity="0.34" />
+                <stop offset="60%" stopColor="#b8c7d8" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#b8c7d8" stopOpacity="0" />
+              </radialGradient>
             </defs>
 
-            {/* Soft ground shadow matching reference */}
-            <ellipse cx="270" cy="776" rx="92" ry="8.5" fill="#d9e3ee" opacity="0.65" />
+            {/* Sleek diffused ground shadow */}
+            <ellipse cx="270" cy="776" rx="108" ry="11" fill="url(#mv-ground-shadow)" />
 
-            {/* Studio-rendered sculpted faceted base figure (transparent background!) */}
+            {/* Studio-rendered sculpted faceted base figure */}
             <image
               href={baseImageHref}
               x={0}
@@ -177,6 +175,7 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
               width={ATLAS_WIDTH}
               height={ATLAS_HEIGHT}
               pointerEvents="none"
+              className="mv-body-figure"
             />
 
             {/* Pixel-aligned multiply-blend highlight layer + interactive hit targets */}
@@ -184,6 +183,7 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
               const count = counts[shape.id] ?? 0
               const isOccupied = count > 0
               const isHovered = hoveredId === shape.id
+              const regionMeta = REGION_MAP[shape.id]
               return (
                 <path
                   key={`${view}-${shape.id}`}
@@ -198,12 +198,14 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
                     isOccupied
                       ? `url(#mv-tint-${shape.id})`
                       : isHovered
-                        ? 'rgba(32, 94, 181, 0.16)'
+                        ? 'rgba(32, 94, 181, 0.14)'
                         : 'transparent'
                   }
-                  fillOpacity={isOccupied ? 0.94 : 1}
-                  stroke={isHovered && !isOccupied ? '#205eb5' : 'none'}
-                  strokeWidth={isHovered && !isOccupied ? 2 : 0}
+                  fillOpacity={isOccupied ? (isHovered ? 0.98 : 0.88) : 1}
+                  stroke={isHovered ? (isOccupied ? regionMeta.accentDeep : '#205eb5') : 'transparent'}
+                  strokeOpacity={isHovered ? 0.85 : 0}
+                  strokeWidth={1.6}
+                  vectorEffect="non-scaling-stroke"
                   style={isOccupied ? { mixBlendMode: 'multiply' } : undefined}
                   className="mv-svg-zone"
                   onMouseEnter={() => setHoveredId(shape.id)}
@@ -219,15 +221,15 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
               )
             })}
 
-            {/* Subtle elbowed leader lines + white-halo dots + airy rounded callouts */}
+            {/* Sleek elbowed leader lines + sharp rounded callouts */}
             <g className="hidden sm:inline">
               {callouts.map((c) => {
-                const pillW = 204
-                const pillH = 52
-                const pillX = c.side === 'left' ? -156 : ATLAS_WIDTH - 48
-                const elbowX = c.side === 'left' ? 78 : ATLAS_WIDTH - 78
+                const isHovered = hoveredId === c.shape.id
+                const pillW = 196
+                const pillH = 44
+                const pillX = c.side === 'left' ? -158 : ATLAS_WIDTH - 38
+                const elbowX = c.side === 'left' ? 76 : ATLAS_WIDTH - 76
                 const lineEndX = c.side === 'left' ? pillX + pillW : pillX
-                // Subtle kinked elbow line matching live reference aesthetic
                 const bendY = c.labelY + (c.shape.anchorY - c.labelY) * 0.25
                 const pathD = `M ${c.shape.anchorX} ${c.shape.anchorY} L ${elbowX} ${bendY} L ${lineEndX} ${c.labelY}`
 
@@ -237,24 +239,37 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
                       d={pathD}
                       fill="none"
                       stroke={c.accent}
-                      strokeWidth="2.1"
+                      strokeOpacity={isHovered ? 1 : 0.72}
+                      strokeWidth={isHovered ? 2.1 : 1.5}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       pointerEvents="none"
                     />
+                    {isHovered && (
+                      <circle
+                        cx={c.shape.anchorX}
+                        cy={c.shape.anchorY}
+                        r="11"
+                        fill={c.accent}
+                        fillOpacity="0.18"
+                        pointerEvents="none"
+                      />
+                    )}
                     <circle
                       cx={c.shape.anchorX}
                       cy={c.shape.anchorY}
-                      r="8.5"
+                      r={isHovered ? 6.5 : 5.5}
                       fill={c.accent}
                       stroke="#FFFFFF"
-                      strokeWidth="3.8"
+                      strokeWidth="2.5"
                       pointerEvents="none"
                     />
                     <g
                       role="button"
                       tabIndex={-1}
                       aria-hidden="true"
+                      onMouseEnter={() => setHoveredId(c.shape.id)}
+                      onMouseLeave={() => setHoveredId((prev) => (prev === c.shape.id ? null : prev))}
                       onClick={() => handleActivate(c.shape.id)}
                       className="mv-callout-pill cursor-pointer"
                     >
@@ -263,31 +278,32 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
                         y={c.labelY - pillH / 2}
                         width={pillW}
                         height={pillH}
-                        rx="15"
+                        rx="11"
                         fill="#FFFFFF"
-                        stroke="#dfe6ee"
-                        strokeWidth="1.3"
+                        stroke={isHovered ? c.accent : '#d8e2ee'}
+                        strokeWidth={isHovered ? 1.6 : 1.1}
                       />
                       <text
-                        x={pillX + 20}
-                        y={c.labelY + 7}
-                        fontSize="21"
-                        fontWeight="700"
-                        fill="#17283e"
+                        x={pillX + 16}
+                        y={c.labelY + 5.5}
+                        fontSize="17.5"
+                        fontWeight="600"
+                        letterSpacing="-0.015em"
+                        fill="#0b1d3a"
                         style={{ fontFamily: 'var(--font-sans)' }}
                       >
                         {c.label}
                       </text>
                       <circle
-                        cx={pillX + pillW - 29}
+                        cx={pillX + pillW - 24}
                         cy={c.labelY}
-                        r="16.5"
+                        r="13"
                         fill={REGION_MAP[c.shape.id].accentTint}
                       />
                       <text
-                        x={pillX + pillW - 29}
-                        y={c.labelY + 6.5}
-                        fontSize="19"
+                        x={pillX + pillW - 24}
+                        y={c.labelY + 5}
+                        fontSize="15"
                         fontWeight="700"
                         textAnchor="middle"
                         fill={REGION_MAP[c.shape.id].accentInk}
@@ -302,10 +318,10 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
             </g>
           </svg>
 
-          {/* Subtle hover hint for empty regions on desktop */}
+          {/* Floating hover hint positioned absolutely to prevent any vertical layout shift */}
           {hoveredId && (counts[hoveredId] ?? 0) === 0 && (
-            <div className="pointer-events-none relative z-20 -mt-2 mb-1 hidden justify-center sm:flex">
-              <span className="rounded-full border border-[#d6e3f3] bg-white/95 px-3 py-1 text-xs font-semibold text-[#205eb5] shadow-xs">
+            <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 hidden justify-center sm:flex">
+              <span className="rounded-full border border-[#0b1d3a]/10 bg-[#0b1d3a]/90 px-3.5 py-1 text-xs font-medium tracking-tight text-white shadow-md backdrop-blur-md">
                 Tap {REGION_MAP[hoveredId].label} to add a report
               </span>
             </div>
@@ -379,8 +395,8 @@ export function BodyMap({ counts, onSelectEmptyRegion, onSelectGeneral }: BodyMa
       )}
 
       {/* Calm footer matching reference: legend left, General pill right */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 pt-2">
-        <div className="flex flex-wrap items-center gap-4 text-sm text-[#58697e]">
+      <div className="atlas-footer">
+        <div className="atlas-key">
           <span className="inline-flex items-center gap-2">
             <span
               aria-hidden="true"

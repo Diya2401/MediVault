@@ -295,7 +295,7 @@ def build_medivault_reminder_workflow(
         "turn_start_strategy": "min_words",
         "turn_start_min_words": 2,
         "turn_stop_strategy": "turn_analyzer",
-        "dictionary": "MediVault, Diya, Aarav, Meera, Kantilal, BP, dawai, tablet, Amoxicillin, Paracetamol, Metformin, haan, nahi, le li, baad mein",
+        "dictionary": "MediVault, Diya, Anjali, Aarav, Meera, Kantilal, BP, dawai, tablet, Amoxicillin, Paracetamol, Metformin, haan, nahi, le li, baad mein",
         "context_compaction_enabled": False,
         "tts_cache_enabled": True,
         "call_dispositions": [

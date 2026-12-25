@@ -129,7 +129,7 @@ function AddReminderModal({
         spokenNote: spokenNote.trim(),
         reminderType,
         patientName: defaultPatientName,
-        caregiverName: defaultPatientName === 'Aarav Patel' ? 'Priya Patel' : 'Aarav Patel',
+        caregiverName: defaultPatientName === 'Anjali Patel' ? 'Priya Patel' : 'Anjali Patel',
         phoneNumber: normalizedPhone,
         language,
         scheduleType,
@@ -352,7 +352,7 @@ export function RemindersPage() {
   const { nowMs } = useClock()
   const profileCtx = useContext(ProfileContext)
   const activeProfile = profileCtx?.activeProfile
-  const activeName = activeProfile?.name ?? 'Aarav Patel'
+  const activeName = activeProfile?.name ?? 'Anjali Patel'
   const activePhone = activeProfile?.phoneNumber ?? '+919825012345'
   const activeLang = activeProfile?.preferredLanguage ?? 'hi'
   const todayIso = toLocalIsoDate(nowMs)
@@ -453,7 +453,7 @@ export function RemindersPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#132238] sm:text-3xl">Reminders</h1>
           <p className="mt-0.5 text-sm text-[#52657A]">
-            Daily medicine timings and automatic phone calls.
+            Medicine schedules and call reminders.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -522,9 +522,6 @@ export function RemindersPage() {
             <h2 className="text-sm font-bold text-[#132238]">
               Doctor &amp; Health Checks ({reminders.length})
             </h2>
-            <p className="text-xs text-[#52657A]">
-              Extra call reminders for doctor appointments, blood sugar, and BP checks.
-            </p>
           </div>
           <ul className="divide-y divide-[#EEF2F6]">
             {reminders.map((rem) => {

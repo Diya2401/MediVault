@@ -2,11 +2,13 @@
 
 **Frontend prototype · 24 December 2026 · Team brief v1.0**
 
-<img src="./assets/medivault-logo.webp" alt="MediVault's four blue tiles" width="76">
+<img src="../public/brand/vault-mark.svg" alt="MediVault monogram" width="76">
 
 A patient can find a report by clicking a body region, log readings between appointments and choose what a caregiver can see for the next visit.
 
 > **Demo boundary** — Use fictional data. All changes stay in memory and reset on refresh. Sharing and document extraction are simulations. No files, readings or invitations leave the browser.
+
+The [current project context](Context.md) and [design guide](03-Design.md) describe the implemented application. The numbered build prompts record the original prototype brief.
 
 **For a quick start** — Extract this ZIP before opening the guides. Give one developer the [master build prompt](10-Build-Prompt.md) or divide work using [the feature prompts](11-Feature-Prompts.md). Choose one approach to avoid duplicate implementations.
 
@@ -14,7 +16,7 @@ A patient can find a report by clicking a body region, log readings between appo
 
 | Decision | How to implement it |
 |---|---|
-| Use the approved logo | Use the [supplied image](assets/medivault-logo.webp) as the brand mark. Retire the earlier shield and cross. |
+| Use the approved logo | Use the [MediVault monogram](../public/brand/vault-mark.svg) for the header and favicon. |
 | Keep manual tracking | Start with paired blood pressure, weight, pulse and blood glucose. No device connection. |
 | Keep the map focused | Only saved documents light up body regions. A reading never changes the map. |
 | Make sharing selective | A pack starts with zero readings. Add individual readings explicitly. Never share the complete journal by default. |
