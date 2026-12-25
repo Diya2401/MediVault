@@ -55,9 +55,11 @@ python backend/scripts/test_direct_timed_call.py \
 
 > **Important:** When outbound telephony is attached to a workflow on Halloo Converse, `--mode test` (`/api/v1/public/agent/test/workflow/{uuid}`) **still dials the phone number over the carrier**. Use `--mode mock` for silent offline tests.
 
-## Dynamic Template Variables
-Every call injects consistent variables into `initial_context`:
-`internal_call_id`, `reminder_id`, `patient_name`, `reminder_type` (`medicine` | `reading` | `visit`), `medicine_name`, `scheduled_time`, `meal_instruction`, `caregiver_name`, `language` (`hi` | `gu` | `en`).
+## Dynamic Template Variables (Unified Hooks)
+Every call injects one consistent `initial_context` contract used by both the voice agent and `HallooReminderClient`:
+`internal_call_id`, `user_id`, `reminder_id`, `patient_name`, `patient_first_name`, `reminder_type` (`medicine` | `reading` | `visit`), `medicine_name`, `reminder_title`, `scheduled_time`, `scheduled_time_spoken`, `meal_instruction`, `reminder_spoken_detail`, `caregiver_name`, `language` (default `hi`, STT + TTS locked to `hi-IN`), `preferred_language`, `attempt_number`.
+
+Post-call extraction & webhook payload sync: `reminder_status`, `taken_or_done`, `snooze_minutes`, `needs_help` (mapped to both `needsHelp` and `caregiverCallbackRequested`), `wrong_number`, `preferred_language_used`, `caller_sentiment`, `summary`, `call_status`.
 
 ## Security Rules
 - Never commit `.env`, API keys, webhook secrets, recordings, or real patient phone numbers.

@@ -102,12 +102,12 @@ def _coerce_dict(value: Any) -> dict[str, Any]:
 
 
 def normalize_language_code(value: Any) -> str:
-    low = (_clean_str(value) or "en").lower()
+    low = (_clean_str(value) or "hi").lower()
     if low.startswith("gu"):
         return "gu"
-    if low.startswith("hi"):
-        return "hi"
-    return "en"
+    if low.startswith("en"):
+        return "en"
+    return "hi"
 
 
 class HallooReminderClient:
@@ -125,19 +125,28 @@ class HallooReminderClient:
         attempt_number: int = 1,
     ) -> dict[str, Any]:
         """Minimal zero-PII-bloat context; never puts raw phone or full records in prompts."""
-        patient_name = str(reminder.get("patientName") or "there").strip()
-        first_name = patient_name.split()[0] if patient_name else "there"
+        patient_name = str(reminder.get("patientName") or "जी").strip()
+        first_name = patient_name.split()[0] if patient_name else "जी"
         time_hhmm = str(reminder.get("timeOfDay") or "09:00")
+        spoken_time = format_spoken_time_12h(time_hhmm)
+        title = str(reminder.get("title") or "दवाई").strip()
+        spoken_note = str(reminder.get("spokenNote") or "").strip()
+        lang = normalize_language_code(reminder.get("language"))
         return {
             "internal_call_id": call_id,
             "user_id": str(reminder.get("userId") or ""),
             "reminder_id": str(reminder.get("reminderId") or ""),
+            "patient_name": patient_name,
             "patient_first_name": first_name,
             "reminder_type": str(reminder.get("reminderType") or "medicine"),
-            "reminder_title": str(reminder.get("title") or "Health reminder"),
-            "reminder_spoken_detail": str(reminder.get("spokenNote") or ""),
-            "scheduled_time_spoken": format_spoken_time_12h(time_hhmm),
-            "preferred_language": normalize_language_code(reminder.get("language")),
+            "medicine_name": title,
+            "reminder_title": title,
+            "meal_instruction": spoken_note,
+            "reminder_spoken_detail": spoken_note,
+            "scheduled_time": spoken_time,
+            "scheduled_time_spoken": spoken_time,
+            "language": lang,
+            "preferred_language": lang,
             "attempt_number": str(max(1, attempt_number)),
             "caregiver_name": str(reminder.get("caregiverName") or ""),
         }
@@ -357,11 +366,12 @@ class HallooReminderClient:
             "takenOrDone": (
                 False
                 if wrong_number
-                else _coerce_bool(gathered.get("taken_or_done"))
+                else taken_or_done
             ),
+            "needsHelp": needs_help,
             "snoozeMinutes": snooze_minutes,
             "caregiverCallbackRequested": _coerce_bool(
-                gathered.get("caregiver_callback_requested")
+                gathered.get("caregiver_callback_requested", needs_help)
             ),
             "preferredLanguageUsed": normalize_language_code(
                 gathered.get("preferred_language_used")

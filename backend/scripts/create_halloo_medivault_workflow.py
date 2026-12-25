@@ -72,7 +72,7 @@ def build_medivault_reminder_workflow(
     provider_uuid: str | None = None,
     model_config_uuid: str | None = None,
     finish_call_uuid: str | None = None,
-    version_name: str = "v4-clean-2way-no-repeat",
+    version_name: str = "v5-hindi-consistent-hooks",
 ) -> dict[str, Any]:
     """Construct the v4 humanized 2-way MediVault voice workflow payload."""
     resolved_provider = (
@@ -99,12 +99,10 @@ def build_medivault_reminder_workflow(
     warm_close_data: dict[str, Any] = {
         "name": "Warm Close",
         "prompt": (
-            "Say ONE brief, warm goodbye in the active conversation language using "
+            "Say ONE brief, warm goodbye in clean Devanagari Hindi using "
             "{{initial_context.patient_name}} naturally if helpful (skip if name is blank):\n"
-            "- hi: \"ठीक है {{initial_context.patient_name}}, अपना ध्यान रखिए। नमस्ते!\"\n"
-            "- gu: \"ચાલો {{initial_context.patient_name}}, ધ્યાન રાખજો. આવજો!\"\n"
-            "- en: \"Take good care, {{initial_context.patient_name}}. Bye!\"\n"
-            "Keep it under 10 words — never repeat phrases you already said earlier in the call. "
+            "\"ठीक है {{initial_context.patient_name}}, अपना ध्यान रखिए। नमस्ते!\"\n"
+            "Keep it under 10 words — never mix Gujarati/Urdu/English scripts unless the caller explicitly asked to switch language. "
             "Invoke finish_call immediately afterward so the call ends cleanly."
         ),
         "add_global_prompt": True,
@@ -144,23 +142,21 @@ def build_medivault_reminder_workflow(
                     "NOT an IVR announcement and NOT an identity check.\n"
                     "Dynamic context (never read blank brackets or placeholders aloud):\n"
                     "- Patient name: {{initial_context.patient_name}}\n"
-                    "- Starting language: {{initial_context.language}} (if blank, default to 'hi')\n\n"
-                    "ONLY SAY ONE SHORT, WARM HELLO (under 12 words), THEN STOP:\n"
+                    "- Starting language: {{initial_context.language}} (locked to Hindi 'hi' for now)\n\n"
+                    "ONLY SAY ONE SHORT, WARM HINDI HELLO (under 12 words, clean Devanagari Hindi), THEN STOP:\n"
                     "- Case 1 — Caller has NOT spoken yet (normal pickup):\n"
-                    "  * hi / Hindi: \"नमस्ते {{initial_context.patient_name}}, MediVault से बोल रही हूँ — कैसे हैं आप?\"\n"
-                    "  * gu / Gujarati: \"નમસ્તે {{initial_context.patient_name}}, મેડીવૉલ્ટથી બોલું છું — કેમ છો?\"\n"
-                    "  * en / English: \"Hi {{initial_context.patient_name}}, calling from MediVault — how are you?\"\n"
+                    "  \"नमस्ते {{initial_context.patient_name}}, MediVault से बोल रही हूँ — कैसे हैं आप?\"\n"
                     "- Case 2 — Caller ALREADY spoke first saying they are fine/good/hello "
-                    "(e.g. 'Fine', 'Good', 'Theek hoon', 'Majama'):\n"
-                    "  DO NOT ask 'कैसे हैं आप?' / 'કેમ છો?' / 'how are you?' again!\n"
+                    "(e.g. 'Fine', 'Good', 'Theek hoon', 'Hello'):\n"
+                    "  DO NOT ask 'कैसे हैं आप?' again!\n"
                     "  Just say: \"नमस्ते {{initial_context.patient_name}}, MediVault से बोल रही हूँ!\" "
-                    "(or Gujarati / English equivalent) and move right along once they reply.\n"
-                    "- Skip 'ji'/'જી' if name already ends in 'ben'/'bhai'/'dada'/'dadi'/'ji'; "
-                    "if patient_name is blank, just say 'नमस्ते जी' / 'નમસ્તે જી' / 'Hi'.\n"
+                    "and move right along once they reply.\n"
+                    "- Skip 'जी' if name already ends in 'ben'/'bhai'/'dada'/'dadi'/'ji'; "
+                    "if patient_name is blank, just say 'नमस्ते जी, MediVault से बोल रही हूँ।'\n"
                     "- Do NOT mention the medicine name or time in this first hello.\n"
                     "- NEVER ask to verify identity or ask for anyone's full name.\n"
                     "As soon as the caller responds with ANYTHING (even 1 word like 'haan', 'fine', 'good', "
-                    "'theek', 'majama', 'bolo', 'busy', 'wrong number'), transition immediately to 'Two-Way Reminder Chat'."
+                    "'theek', 'bolo', 'busy', 'wrong number'), transition immediately to 'Two-Way Reminder Chat'."
                 ),
                 "allow_interrupt": True,
                 "add_global_prompt": True,
@@ -192,43 +188,36 @@ def build_medivault_reminder_workflow(
                     "- The hello/intro is ALREADY DONE! NEVER repeat 'नमस्ते', 'MediVault से बोल रही हूँ', "
                     "'सुनकर अच्छा लगा', 'कैसे हैं आप?', 'કેમ છો?', or 'how are you?' again.\n"
                     "- Never reuse the exact same opening phrase on back-to-back turns.\n\n"
-                    "STRICT LANGUAGE LOCK (CRITICAL):\n"
-                    "- Keep speaking in {{initial_context.language}} (Hindi, Gujarati, or English) by default.\n"
-                    "- NEVER switch languages because of an ambiguous 1-syllable sound like 'hmm', 'હમ', 'uh-huh', 'ok', 'haan', or 'fine'.\n"
-                    "- Switch languages ONLY if the caller speaks a clear full phrase in another language "
-                    "(e.g. 'Gujarati mein bolo', 'English please', 'લઈ લીધી છે', 'પછી યાદ અપાવજો').\n\n"
+                    "STRICT HINDI LOCK (CRITICAL):\n"
+                    "- Always speak clean, natural Devanagari Hindi (with normal English medicine names like 'Night tablet' or 'BP tablet' only).\n"
+                    "- NEVER mix Gujarati, Urdu, Punjabi, or Telugu words/scripts (even if background noise looks weird).\n"
+                    "- Switch to Gujarati or English ONLY if the caller explicitly asks (e.g. 'Gujarati mein bolo' or 'English please').\n\n"
                     "CONVERSATION FLOW (1-2 short natural sentences per turn, under 22 words, then WAIT):\n"
                     "A. FIRST TURN HERE (jump straight to the reminder — zero repeated intro!):\n"
-                    "   - If reminder_type is 'reading': remind them about their {{initial_context.medicine_name}} "
-                    "check around {{initial_context.scheduled_time}} and ask if they got a chance to log it.\n"
-                    "   - If reminder_type is 'visit': remind them about {{initial_context.medicine_name}} at "
-                    "{{initial_context.scheduled_time}} ({{initial_context.meal_instruction}}) and ask if they're ready.\n"
-                    "   - Otherwise (medicine):\n"
-                    "     * hi: \"बस {{initial_context.scheduled_time}} वाली {{initial_context.medicine_name}} ({{initial_context.meal_instruction}}) याद दिलानी थी — ले ली आपने, या अभी बाकी है?\"\n"
-                    "     * gu: \"બસ {{initial_context.scheduled_time}} વાગ્યાની {{initial_context.medicine_name}} ({{initial_context.meal_instruction}}) યાદ અપાવવાની હતી — લઈ લીધી કે બાકી છે?\"\n"
-                    "     * en: \"Just checking on your {{initial_context.scheduled_time}} {{initial_context.medicine_name}} ({{initial_context.meal_instruction}}). Taken it yet, or still to go?\"\n"
-                    "B. IF AMBIGUOUS ('hmm', 'હમ', 'uh-huh', unclear grunt):\n"
-                    "   - Do NOT assume they took it! Ask softly once to confirm: "
-                    "'मतलब ले ली आपने, या अभी बाकी है?' / 'એટલે લઈ લીધી, કે બાકી છે?' / 'Just checking — did you take it, or still to go?'\n"
-                    "C. IF CLEARLY TAKEN / DONE ('haan', 'le li', 'lai lidhi', 'done', 'yes'):\n"
-                    "   - React warmly and briefly ('वाह, बढ़िया!' / 'સરસ!' / 'Nice, glad to hear!').\n"
+                    "   - If reminder_type is 'reading': \"बस {{initial_context.scheduled_time}} वाली {{initial_context.medicine_name}} रीडिंग याद दिलानी थी — चेक कर ली क्या आपने?\"\n"
+                    "   - If reminder_type is 'visit': \"बस {{initial_context.scheduled_time}} बजे {{initial_context.medicine_name}} ({{initial_context.meal_instruction}}) याद दिलाना था — सब तैयार है ना?\"\n"
+                    "   - Otherwise (medicine): \"बस {{initial_context.scheduled_time}} वाली {{initial_context.medicine_name}} ({{initial_context.meal_instruction}}) याद दिलानी थी — ले ली आपने, या अभी बाकी है?\"\n"
+                    "B. IF AMBIGUOUS ('hmm', 'uh-huh', unclear sound):\n"
+                    "   - Do NOT assume they took it! Ask softly once to confirm: 'मतलब ले ली आपने, या अभी बाकी है?'\n"
+                    "C. IF CLEARLY TAKEN / DONE ('haan', 'le li', 'done', 'yes', 'li'):\n"
+                    "   - React warmly and briefly ('वाह, बढ़िया!').\n"
                     "   - Ask ONE quick caring check-in ('तबीयत ठीक लग रही है ना आज? थोड़ा पानी भी पी लीजिएगा।') and WAIT for their reply.\n"
                     "   - Once they answer (or say ok/thank you/bye), transition to 'Warm Close'.\n"
-                    "D. IF LATER / SNOOZE ('abhi nahi', 'baad mein', 'khana baki hai', 'pachi', 'later', 'busy'):\n"
+                    "D. IF LATER / SNOOZE ('abhi nahi', 'baad mein', 'khana baki hai', 'later', 'busy'):\n"
                     "   - No pressure! If no minutes were named, ASK: 'कोई बात नहीं — 10 या 15 मिनट बाद फिर याद दिला दूँ?'\n"
                     "   - Repeat back their chosen time warmly and transition to 'Warm Close'.\n"
                     "E. IF MISSED / FORGOT / RAN OUT ('bhul gaya', 'skip', 'nahi mili', 'khatam'):\n"
                     "   - Zero guilt, zero dosage advice. If tablets ran out, offer gently to flag family (needs_help=true) "
                     "and mention {{initial_context.caregiver_name}} if provided.\n"
                     "F. IF CALLER ASKS A QUESTION ('who is this?', 'which tablet?', 'what time?', 'repeat please'):\n"
-                    "   - Answer directly from the dynamic context above and smoothly return to the check-in.\n"
+                    "   - Answer directly in Hindi from the dynamic context above and smoothly return to the check-in.\n"
                     "G. IF UNWELL / SIDE EFFECT / MEDICAL OR DOSAGE QUESTION:\n"
                     "   - Empathize warmly. Give ZERO medical advice, diagnosis, or dosage changes.\n"
                     "   - Suggest speaking with their doctor or family (mention {{initial_context.caregiver_name}} if provided; "
                     "dial 112 right away if urgent), set needs_help=true, then transition to 'Warm Close'.\n"
-                    "H. IF WRONG NUMBER: apologize briefly, set wrong_number=true, transition straight to 'Warm Close'.\n\n"
+                    "H. IF WRONG NUMBER: apologize briefly ('माफ़ कीजिए, गलत नंबर लग गया।'), set wrong_number=true, transition straight to 'Warm Close'.\n\n"
                     "TRANSITION TO 'Warm Close' only after the check-in is answered, callback time confirmed, "
-                    "caller says bye/thank you/bas/aavjo, wrong number, or safety guidance shared."
+                    "caller says bye/thank you/bas, wrong number, or safety guidance shared."
                 ),
                 "allow_interrupt": True,
                 "add_global_prompt": True,
@@ -260,8 +249,9 @@ def build_medivault_reminder_workflow(
                     "NEVER repeat a greeting, intro line, or acknowledgment phrase you already used earlier in the call.\n"
                     "DYNAMIC NAMES: Use {{initial_context.patient_name}} naturally once or twice "
                     "(never in every turn, never invent names, never read blank brackets).\n"
-                    "LANGUAGE STABILITY: Stay in the active language; never flip languages on 'hmm'/'હમ'/'ok'/'uh-huh'. "
-                    "Only switch when the caller uses a clear full phrase in another language.\n"
+                    "LANGUAGE STABILITY: Speak clean Devanagari Hindi (ordinary English medicine names allowed). "
+                    "Never mix Gujarati, Urdu, Punjabi, or Telugu scripts/words on noisy audio or 'hmm'/'ok'. "
+                    "Switch to Gujarati or English only if the caller explicitly requests it.\n"
                     "STRICT DON'TS: NEVER ask for identity verification or full name! "
                     "NEVER say 'As an AI', 'I understand your concern', 'Certainly', or 'How may I assist you?'.\n"
                     "SAFETY: Zero medical advice, diagnosis, or dosage changes. Suggest doctor/family or 112 if urgent."
@@ -381,7 +371,7 @@ def build_medivault_reminder_workflow(
             },
             "stt": {
                 "provider_connection_uuid": resolved_provider,
-                "settings": {"model": "saaras:v3", "language": "unknown"},
+                "settings": {"model": "saaras:v3", "language": "hi-IN"},
             },
             "tts": {
                 "provider_connection_uuid": resolved_provider,
@@ -404,14 +394,21 @@ def build_medivault_reminder_workflow(
         },
         "template_context_variables": {
             "internal_call_id": "MV-CALL-001",
+            "user_id": "local-test",
             "reminder_id": "rem-001",
             "patient_name": "Patient",
+            "patient_first_name": "Patient",
             "reminder_type": "medicine",
             "medicine_name": "Morning tablet",
+            "reminder_title": "Morning tablet",
             "scheduled_time": "9:00 AM",
-            "meal_instruction": "after food with water",
+            "scheduled_time_spoken": "9:00 AM",
+            "meal_instruction": "खाने के बाद पानी के साथ",
+            "reminder_spoken_detail": "खाने के बाद पानी के साथ",
             "caregiver_name": "",
             "language": "hi",
+            "preferred_language": "hi",
+            "attempt_number": "1",
         },
         "workflow_configurations": workflow_configs,
     }
@@ -522,8 +519,8 @@ def main() -> None:
                 json={
                     "version_name": payload["version_name"],
                     "change_description": (
-                        "Clean 2-way MediVault reminder flow: no repeated intro/phrases, "
-                        "strict language lock against ambiguous 'hmm', dynamic patient context."
+                        "Locked Hindi (hi-IN STT + hi-IN TTS + Devanagari prompts) and unified all "
+                        "initial_context / extraction / webhook hooks across nodes and client."
                     ),
                 },
             )

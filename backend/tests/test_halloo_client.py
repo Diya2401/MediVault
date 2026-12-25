@@ -47,6 +47,11 @@ def test_mock_call_builds_zero_pii_bloat_context():
     assert res["provider"] == "halloo_converse_mock"
     assert "phone_number" not in res["initialContext"]
     assert res["initialContext"]["preferred_language"] == "gu"
+    assert res["initialContext"]["language"] == "gu"
+    assert res["initialContext"]["patient_name"] == "Meera Patel"
+    assert res["initialContext"]["medicine_name"] == "Morning BP tablet"
+    assert res["initialContext"]["meal_instruction"] == "Take after breakfast with water."
+    assert res["initialContext"]["scheduled_time"] == "8:30 AM"
 
 
 def test_v4_workflow_graph_is_direct_two_way_and_no_repeat():
@@ -61,6 +66,17 @@ def test_v4_workflow_graph_is_direct_two_way_and_no_repeat():
     assert "patient_name" in wf["template_context_variables"]
     assert "reminder_type" in wf["template_context_variables"]
     assert "caregiver_name" in wf["template_context_variables"]
+    assert wf["template_context_variables"]["language"] == "hi"
+    assert wf["template_context_variables"]["preferred_language"] == "hi"
+    # Verify every key emitted by HallooReminderClient.build_initial_context aligns with the workflow hooks
+    client_ctx = HallooReminderClient(BackendConfig(halloo_mock_mode=True)).build_initial_context(
+        call_id="c1",
+        reminder={"patientName": "Diya", "title": "Night tablet", "timeOfDay": "21:30"},
+    )
+    assert client_ctx["language"] == "hi"
+    assert client_ctx["preferred_language"] == "hi"
+    for key in wf["template_context_variables"]:
+        assert key in client_ctx, f"Missing hook key in HallooReminderClient: {key}"
 
 
 def test_webhook_adapter_accepts_direct_agent_outcome_on_callee_hangup():
@@ -87,5 +103,7 @@ def test_webhook_adapter_accepts_direct_agent_outcome_on_callee_hangup():
     assert adapted["callStatus"] == "completed"
     assert adapted["reminderStatus"] == "acknowledged"
     assert adapted["takenOrDone"] is True
+    assert adapted["needsHelp"] is False
+    assert adapted["caregiverCallbackRequested"] is False
     assert adapted["snoozeMinutes"] is None
     assert adapted["preferredLanguageUsed"] == "gu"

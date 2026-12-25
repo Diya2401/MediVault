@@ -53,7 +53,7 @@ def main() -> None:
     parser.add_argument("--note", default="Please take after breakfast with water.", help="Spoken detail.")
     parser.add_argument("--type", dest="reminder_type", choices=("medicine", "reading", "visit"), default="medicine", help="Reminder type.")
     parser.add_argument("--caregiver", default="", help="Optional family/caregiver name for follow-up.")
-    parser.add_argument("--lang", choices=("hi", "gu", "en"), default="gu", help="Preferred call language.")
+    parser.add_argument("--lang", choices=("hi", "gu", "en"), default="hi", help="Preferred call language (default: hi).")
     parser.add_argument("--mode", choices=("mock", "test", "live"), default="mock", help="Call mode (mock | test | live).")
     parser.add_argument("--workflow-uuid", default=os.environ.get("HALLOO_WORKFLOW_UUID", ""), help="NEW MediVault workflow UUID.")
     parser.add_argument("--agent-uuid", default=os.environ.get("HALLOO_AGENT_UUID", ""), help="Optional MediVault agent trigger path.")
@@ -113,19 +113,6 @@ def main() -> None:
         "timeOfDay": target_dt.strftime("%H:%M"),
     }
     client = HallooReminderClient(cfg)
-    # Include Agent 148's exact dynamic template variables for personalized 2-way calls
-    lang_full = {"gu": "Gujarati", "hi": "Hindi", "en": "English"}.get(args.lang, "English")
-    agent_148_vars = {
-        "patient_name": args.patient,
-        "reminder_type": args.reminder_type,
-        "language": lang_full,
-        "medicine_name": args.title,
-        "scheduled_time": target_dt.strftime("%I:%M %p").lstrip("0"),
-        "meal_instruction": args.note,
-        "caregiver_name": args.caregiver,
-    }
-    orig_build = client.build_initial_context
-    client.build_initial_context = lambda **kw: {**orig_build(**kw), **agent_148_vars}  # type: ignore[method-assign]
     try:
         result = client.initiate_reminder_call(
             call_id=f"local-{uuid.uuid4().hex[:8]}",
