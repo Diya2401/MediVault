@@ -3,7 +3,7 @@
 This folder holds everything needed to run and customize MediVault's **2-way humanized voice reminder agent** on Halloo Converse (`https://converse.tryhalloo.in`) without storing any API keys, phone numbers, or account UUIDs in Git.
 
 ## Files Included
-- [create_halloo_medivault_workflow.py](./scripts/create_halloo_medivault_workflow.py) — Builds, validates, exports (`--dump-json`), creates (`--apply`), or updates (`--update-id <ID>`) the v4 2-way MediVault workflow (`trigger_path`: `medivault-outbound-reminder`).
+- [create_halloo_medivault_workflow.py](./scripts/create_halloo_medivault_workflow.py) — Builds, validates, exports (`--dump-json`), creates (`--apply`), or updates (`--update-id <ID>`) the crisp direct Hindi reminder workflow (`trigger_path`: `medivault-outbound-reminder`).
 - [test_direct_timed_call.py](./scripts/test_direct_timed_call.py) — Triggers an automatic on-time call at a specific IST minute (`--at HH:MM`) or after a delay (`--in-seconds N`), with dynamic patient details (`--patient`, `--title`, `--note`, `--type`, `--caregiver`, `--lang`).
 - [halloo_client.py](./shared/halloo_client.py) — Outbound API client + post-call webhook normalizer (supports direct reminders without identity verification, `taken` → `acknowledged`, and callee hangup handling).
 - [config.py](./shared/config.py), [security.py](./shared/security.py), [time_utils.py](./shared/time_utils.py) — Environment loader, Indian E.164 phone validator/masker, and IST time formatter.

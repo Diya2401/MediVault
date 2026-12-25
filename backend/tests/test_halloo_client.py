@@ -54,15 +54,24 @@ def test_mock_call_builds_zero_pii_bloat_context():
     assert res["initialContext"]["scheduled_time"] == "8:30 AM"
 
 
-def test_v4_workflow_graph_is_direct_two_way_and_no_repeat():
+def test_direct_workflow_graph_matches_unified_hooks_and_hindi_default():
     wf = build_medivault_reminder_workflow(webhook_url="https://hooks.example.org/halloo")
     nodes = wf["workflow_definition"]["nodes"]
     assert TRIGGER_PATH == "medivault-outbound-reminder"
-    assert any(n["type"] == "startCall" and "NO" in n["data"]["prompt"] and "NEVER ask to verify identity" in n["data"]["prompt"] for n in nodes)
-    assert any(n["type"] == "agentNode" and n["data"]["name"] == "Two-Way Reminder Chat" and "NO REPEATS" in n["data"]["prompt"] for n in nodes)
+    assert any(
+        n["type"] == "startCall"
+        and n["data"]["name"] == "Friendly Direct Reminder"
+        and "DO NOT ask to verify identity" in n["data"]["prompt"]
+        for n in nodes
+    )
+    assert any(
+        n["type"] == "agentNode" and n["data"]["name"] == "Handle Response"
+        for n in nodes
+    )
     assert any(n["type"] == "webhook" for n in nodes)
     assert any(n["type"] == "qa" for n in nodes)
-    assert wf["workflow_configurations"]["turn_start_min_words"] == 1
+    assert wf["workflow_configurations"]["turn_start_min_words"] == 2
+    assert wf["workflow_configurations"]["smart_turn_stop_secs"] == 0.9
     assert "patient_name" in wf["template_context_variables"]
     assert "reminder_type" in wf["template_context_variables"]
     assert "caregiver_name" in wf["template_context_variables"]
