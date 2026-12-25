@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { GlucoseContext, MetricKey, Reading } from '../../domain/models'
 import {
   formatInstantLocal,
@@ -20,18 +20,18 @@ import {
 import { UI_COPY } from '../../data/fixtures'
 import { useClock } from '../../app/ClockContext'
 import { useSession, type ReadingModalConfig } from '../../app/SessionContext'
-import { Button, ConfirmDialog, FormField, INPUT_CLASS, Modal } from '../../ui/primitives'
+import { Button, ConfirmDialog, FormField, INPUT_CLASS } from '../../ui/primitives'
 
-export function ReadingFormModal() {
+export function ReadingEditor() {
   const { readingModal } = useSession()
   if (!readingModal.open) return null
   const key = readingModal.editing
     ? `edit-${readingModal.editing.id}`
     : `new-${readingModal.metric ?? 'bp'}`
-  return <ReadingFormModalInner key={key} readingModal={readingModal} />
+  return <ReadingEditorInner key={key} readingModal={readingModal} />
 }
 
-function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalConfig }) {
+function ReadingEditorInner({ readingModal }: { readingModal: ReadingModalConfig }) {
   const { nowMs } = useClock()
   const { session, closeReadingModal, saveReading, updateReading, pushToast, openReadingModal } =
     useSession()
@@ -56,6 +56,15 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
     draft: ReadingDraftInput
     grantRecipients: string[]
   } | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    const trigger = document.activeElement
+    headingRef.current?.focus()
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
+  }, [readingModal])
+
   const savingRef = useRef(false)
 
   const commitDraft = (draft: ReadingDraftInput) => {
@@ -146,23 +155,8 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
 
   return (
     <>
-      <Modal
-        open={!pendingGrantWarning}
-        title={editing ? 'Edit reading' : 'Add reading'}
-        description="Source: Manual. Values are stored as entered with no automated health interpretation."
-        onClose={closeReadingModal}
-        maxWidth="md"
-        footer={
-          <>
-            <Button variant="secondary" onClick={closeReadingModal}>
-              Cancel
-            </Button>
-            <Button variant="primary" onClick={() => handleSubmit(false)}>
-              {editing ? 'Save changes' : 'Save reading'}
-            </Button>
-          </>
-        }
-      >
+      <section aria-labelledby="reading-heading" className="reading-editor mv-card">
+        <h2 ref={headingRef} tabIndex={-1} id="reading-heading">{editing ? 'Edit reading' : 'Add reading'}</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -171,25 +165,21 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
           noValidate
           className="flex flex-col gap-4"
         >
-          <FormField label="Metric" htmlFor="reading-metric" required>
-            <select
-              id="reading-metric"
-              value={metric}
-              disabled={Boolean(editing)}
-              onChange={(e) => {
-                setMetric(e.target.value as MetricKey)
-                setErrors({})
-                setDuplicateMatch(null)
-              }}
-              className={INPUT_CLASS}
-            >
-              {METRIC_ORDER.map((m) => (
-                <option key={m} value={m}>
-                  {METRIC_META[m].label} ({METRIC_META[m].unit})
-                </option>
-              ))}
-            </select>
-          </FormField>
+          <div className="metric-switch" role="group" aria-label="Reading metric">
+            {METRIC_ORDER.map((choice) => (
+              <button key={choice} type="button" aria-pressed={choice === metric}
+                disabled={Boolean(editing) && choice !== metric}
+                onClick={() => {
+                  if (choice === metric) return
+                  setMetric(choice)
+                  setValue('')
+                  setErrors({})
+                  setDuplicateMatch(null)
+                }}>
+                {METRIC_META[choice].label}
+              </button>
+            ))}
+          </div>
 
           {metric === 'bp' ? (
             <div className="flex flex-col gap-1.5">
@@ -208,7 +198,6 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
                       placeholder="e.g. 121"
                       className={INPUT_CLASS}
                     />
-                    <span className="shrink-0 text-xs font-medium text-[#52657A]">mmHg</span>
                   </div>
                 </FormField>
                 <FormField label="Diastolic (mmHg)" htmlFor="reading-diastolic" required>
@@ -225,7 +214,6 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
                       placeholder="e.g. 79"
                       className={INPUT_CLASS}
                     />
-                    <span className="shrink-0 text-xs font-medium text-[#52657A]">mmHg</span>
                   </div>
                 </FormField>
               </div>
@@ -234,9 +222,6 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
                   {errors.bp}
                 </p>
               )}
-              <p className="text-xs text-[#52657A]">
-                Both numbers are saved together as one blood pressure entry (positive whole numbers).
-              </p>
             </div>
           ) : (
             <FormField
@@ -263,9 +248,6 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
                   placeholder={metric === 'weight' ? 'e.g. 72.4' : metric === 'pulse' ? 'e.g. 72' : 'e.g. 102'}
                   className={INPUT_CLASS}
                 />
-                <span className="shrink-0 text-xs font-medium text-[#52657A]">
-                  {METRIC_META[metric].unit}
-                </span>
               </div>
             </FormField>
           )}
@@ -286,42 +268,46 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
             </FormField>
           )}
 
-          <FormField
-            label="Measured on (local date and time)"
-            htmlFor="reading-measured-at"
-            hint={`Future times after ${formatInstantLocal(new Date(nowMs).toISOString())} are not allowed.`}
-            error={errors.measuredAt}
-            required
-          >
-            <input
-              id="reading-measured-at"
-              type="datetime-local"
-              value={measuredInput}
-              onChange={(e) => {
-                setMeasuredInput(e.target.value)
-                setDuplicateMatch(null)
-                if (errors.measuredAt) setErrors((prev) => ({ ...prev, measuredAt: '' }))
-              }}
-              className={INPUT_CLASS}
-            />
-          </FormField>
+          <details className="editor-details" open={errors.measuredAt || errors.note ? true : undefined}>
+            <summary>Time and private note</summary>
+            <FormField
+              label="Measured on (local date and time)"
+              htmlFor="reading-measured-at"
+              hint={`Future times after ${formatInstantLocal(new Date(nowMs).toISOString())} are not allowed.`}
+              error={errors.measuredAt}
+              required
+            >
+              <input
+                id="reading-measured-at"
+                type="datetime-local"
+                value={measuredInput}
+                onChange={(e) => {
+                  setMeasuredInput(e.target.value)
+                  setDuplicateMatch(null)
+                  if (errors.measuredAt) setErrors((prev) => ({ ...prev, measuredAt: '' }))
+                }}
+                className={INPUT_CLASS}
+              />
+            </FormField>
 
-          <FormField
-            label="Private note (optional)"
-            htmlFor="reading-note"
-            hint={`${UI_COPY.privateNotesHint} (${note.length}/300)`}
-            error={errors.note}
-          >
-            <textarea
-              id="reading-note"
-              rows={2}
-              maxLength={300}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional personal reminder"
-              className={`${INPUT_CLASS} min-h-20 resize-y`}
-            />
-          </FormField>
+            <FormField
+              label="Private note (optional)"
+              htmlFor="reading-note"
+              hint={`${UI_COPY.privateNotesHint} (${note.length}/300)`}
+              error={errors.note}
+            >
+              <textarea
+                id="reading-note"
+                rows={2}
+                maxLength={300}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Optional personal reminder"
+                className={`${INPUT_CLASS} min-h-20 resize-y`}
+              />
+            </FormField>
+
+          </details>
 
           {duplicateMatch && (
             <div
@@ -353,8 +339,12 @@ function ReadingFormModalInner({ readingModal }: { readingModal: ReadingModalCon
               </div>
             </div>
           )}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={closeReadingModal}>Cancel</Button>
+            <Button type="submit" variant="primary">{editing ? 'Save changes' : 'Save reading'}</Button>
+          </div>
         </form>
-      </Modal>
+      </section>
 
       <ConfirmDialog
         open={Boolean(pendingGrantWarning)}

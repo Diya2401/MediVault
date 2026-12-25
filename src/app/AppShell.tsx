@@ -9,6 +9,7 @@ import {
   FolderOpen,
   History,
   LayoutGrid,
+  LogIn,
   Menu,
   RotateCcw,
   Type,
@@ -22,7 +23,7 @@ import { AddFamilyMemberModal } from './AddFamilyMemberModal'
 import { useSession, type SessionMode } from './SessionContext'
 import { Badge, ConfirmDialog, ToastViewport } from '../ui/primitives'
 import { UploadModal } from '../features/records/UploadModal'
-import { ReadingFormModal } from '../features/tracking/ReadingFormModal'
+import { Atmosphere } from '../ui/Atmosphere'
 import { PackBuilderModal } from '../features/sharing/PackBuilderModal'
 import { RecipientPreviewModal } from '../features/sharing/RecipientPreviewModal'
 
@@ -99,6 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (prevPathRef.current === location.pathname) return
     prevPathRef.current = location.pathname
+    document.documentElement.scrollTop = 0
     closeUploadModal()
     closeReadingModal()
     closePackModal()
@@ -131,9 +133,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3F6FA] text-[#132238]">
+    <div className="vault-shell flex min-h-screen flex-col text-[#132238]">
+      <Atmosphere home={location.pathname === '/'} />
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e3e9ef] bg-white">
+      <header className="vault-nav sticky z-30">
         <div className="mx-auto flex h-[74px] w-full max-w-[1220px] items-center justify-between gap-3 px-4 sm:px-6">
           <NavLink
             to="/"
@@ -141,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             style={{ gap: '10px' }}
           >
             <img
-              src="/brand/medivault-logo.webp"
+              src="/brand/vault-mark.svg"
               alt=""
               width={40}
               className="block h-auto w-10 shrink-0 rounded-lg"
@@ -238,6 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           aria-checked={selected}
                           onClick={() => {
                             profileCtx?.switchProfile(member.id)
+                            closeReadingModal()
                             closeRecipientPreview()
                             setProfileOpen(false)
                           }}
@@ -275,6 +279,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       role="menuitem"
                       onClick={() => {
                         setProfileOpen(false)
+                        closeReadingModal()
                         setAddMemberOpen(true)
                       }}
                       className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#205EB5] hover:bg-[#EAF3FF]"
@@ -320,6 +325,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <RotateCcw className="h-4 w-4 text-[#43566C]" aria-hidden="true" />
                       Start empty
                     </button>
+                    <NavLink
+                      to="/auth"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#132238] hover:bg-[#EAF3FF]"
+                    >
+                      <LogIn className="h-4 w-4 text-[#205EB5]" aria-hidden="true" />
+                      Sign in / Switch account
+                    </NavLink>
                   </div>
                 </div>
               )}
@@ -368,7 +382,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-[1220px] flex-1 px-4 py-6 sm:px-6 sm:py-7">
+      <main className="vault-main mx-auto w-full max-w-[1220px] flex-1 px-4 py-6 sm:px-6 sm:py-7">
         {children}
       </main>
 
@@ -377,7 +391,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </footer>
 
       <UploadModal />
-      <ReadingFormModal />
+      
       <PackBuilderModal />
       <RecipientPreviewModal />
       <ToastViewport toasts={toasts} onDismiss={dismissToast} />

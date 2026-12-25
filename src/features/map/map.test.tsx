@@ -45,7 +45,7 @@ describe('hybrid atlas body map orientation, back-pain separation, and folders',
     expect(within(nav).getByRole('link', { name: 'Visit Pack' })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: 'Sharing' })).not.toBeInTheDocument()
 
-    const logoImg = document.querySelector('img[src="/brand/medivault-logo.webp"]')
+    const logoImg = document.querySelector('img[src="/brand/vault-mark.svg"]')
     expect(logoImg).not.toBeNull()
     expect(logoImg?.getAttribute('alt')).toBe('')
 

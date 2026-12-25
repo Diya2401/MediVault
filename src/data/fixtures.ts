@@ -12,7 +12,7 @@ export const testNow = '2026-12-24T06:30:00Z'
 
 export const DEMO_PATIENT = {
   initials: 'AP',
-  name: 'Aarav Patel',
+  name: 'Anjali Patel',
   subtitle: 'Personal health profile',
 }
 

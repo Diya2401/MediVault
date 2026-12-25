@@ -219,7 +219,7 @@ function EditDoseModal({
 export function MedicineScheduleQueue() {
   const { nowMs } = useClock()
   const profileCtx = useContext(ProfileContext)
-  const activeProfileName = profileCtx?.activeProfile.name ?? 'Aarav Patel'
+  const activeProfileName = profileCtx?.activeProfile.name ?? 'Anjali Patel'
   const { doses, updateDose, removeDose, setDoseDayStatus, snoozeDose, logTestCall } = useReminders()
 
   const dayStrip = useMemo(() => buildLocalDayStrip(nowMs, 7), [nowMs])

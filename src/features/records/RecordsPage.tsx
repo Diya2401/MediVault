@@ -165,7 +165,7 @@ export function RecordsPage() {
       </div>
 
       {/* Single calm padded white panel matching reference structure */}
-      <div className="mv-card flex flex-col gap-7 p-6 sm:p-7">
+      <div className="records-sections flex flex-col gap-7">
         {/* Top level: Active tactile folder cards */}
         {!activeRegion && !query.trim() && (
           <section aria-label="Active folders">
@@ -205,7 +205,7 @@ export function RecordsPage() {
                           {region.label}
                         </p>
                         <p className="truncate text-sm text-[#58697e]">
-                          {c} {c === 1 ? 'report' : 'reports'} · {region.folderHint}
+                          {c} {c === 1 ? 'report' : 'reports'}
                         </p>
                       </div>
                       <ChevronRight

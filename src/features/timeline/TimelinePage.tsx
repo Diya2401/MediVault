@@ -16,6 +16,7 @@ import {
 import { useSession } from '../../app/SessionContext'
 import { Badge, Button, EmptyState } from '../../ui/primitives'
 import { Pagination, usePagedList } from '../../ui/Pagination'
+import { ReadingEditor } from '../tracking/ReadingEditor'
 import { DocumentSearch } from '../records/DocumentSearch'
 
 export function TimelinePage() {
@@ -89,6 +90,8 @@ export function TimelinePage() {
           </Button>
         </div>
       </div>
+
+      <ReadingEditor />
 
       {/* Filter tabs + shared DocumentSearch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -184,7 +187,6 @@ export function TimelinePage() {
                                 <span className="text-[15px] font-bold text-[#17283e]">
                                   {doc.title}
                                 </span>
-                                <Badge tone="neutral">Report</Badge>
                                 {doc.review === 'needs-review' && (
                                   <Badge tone="warning">Needs review</Badge>
                                 )}
@@ -204,7 +206,7 @@ export function TimelinePage() {
                     return (
                       <li key={item.key}>
                         <Link
-                          to="/tracking"
+                          to={'/tracking?metric=' + r.metric}
                           className="-mx-2 flex min-h-[68px] items-center gap-3.5 rounded-xl px-2 py-3 hover:bg-[#f7fafd]"
                         >
                           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#eaf3ff] text-[#205eb5]">
@@ -215,7 +217,6 @@ export function TimelinePage() {
                               <span className="text-[15px] font-bold text-[#17283e]">
                                 {METRIC_META[r.metric].label}: {formatReadingDisplay(r)}
                               </span>
-                              <Badge tone="blue">Reading</Badge>
                               {r.metric === 'glucose' && r.context !== 'unspecified' && (
                                 <Badge tone="muted">{GLUCOSE_CONTEXT_LABELS[r.context]}</Badge>
                               )}

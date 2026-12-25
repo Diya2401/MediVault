@@ -39,7 +39,7 @@ Start `src/index.css` with `@import "tailwindcss";` and remove the starter demo 
 
 ```powershell
 New-Item -ItemType Directory -Force -Path public/brand
-Copy-Item docs/medivault/assets/medivault-logo.webp public/brand/medivault-logo.webp
+# The current mark is already in public/brand/vault-mark.svg.
 npm run dev
 ```
 

@@ -44,7 +44,7 @@ export function deriveInitials(name: string): string {
 export const INITIAL_FAMILY_PROFILES: FamilyProfile[] = [
   {
     id: 'aarav',
-    name: 'Aarav Patel',
+    name: 'Anjali Patel',
     initials: 'AP',
     relation: 'Self',
     phoneNumber: '+919825012345',

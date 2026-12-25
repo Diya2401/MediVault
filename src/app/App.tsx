@@ -14,6 +14,7 @@ import { SharingPage } from '../features/sharing/SharingPage'
 import { PackDetailPage } from '../features/sharing/PackDetailPage'
 import { RemindersProvider } from '../features/reminders/RemindersContext'
 import { RemindersPage } from '../features/reminders/RemindersPage'
+import { AuthPage } from '../features/auth/AuthPage'
 import { Button, EmptyState } from '../ui/primitives'
 
 interface ErrorBoundaryState {
@@ -56,35 +57,45 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
 
 export function AppRoutes() {
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<OverviewPage />} />
-        <Route path="/records" element={<RecordsPage />} />
-        <Route path="/records/:regionId" element={<RecordsPage />} />
-        <Route path="/records/:regionId/:categoryId" element={<RecordsPage />} />
-        <Route path="/record/:id" element={<RecordViewerPage />} />
-        <Route path="/tracking" element={<TrackingPage />} />
-        <Route path="/timeline" element={<TimelinePage />} />
-        <Route path="/visit-pack" element={<SharingPage />} />
-        <Route path="/sharing" element={<SharingPage />} />
-        <Route path="/reminders" element={<RemindersPage />} />
-        <Route path="/pack/:id" element={<PackDetailPage />} />
-        <Route
-          path="*"
-          element={
-            <EmptyState
-              title="Page not found"
-              description="The page you followed could not be found."
-              action={
-                <Link to="/">
-                  <Button variant="primary">Return to Overview</Button>
-                </Link>
-              }
-            />
-          }
-        />
-      </Routes>
-    </AppShell>
+    <Routes>
+      <Route path="/auth" element={<AuthPage initialMode="login" />} />
+      <Route path="/login" element={<AuthPage initialMode="login" />} />
+      <Route path="/signup" element={<AuthPage initialMode="signup" />} />
+      <Route
+        path="*"
+        element={
+          <AppShell>
+            <Routes>
+              <Route path="/" element={<OverviewPage />} />
+              <Route path="/records" element={<RecordsPage />} />
+              <Route path="/records/:regionId" element={<RecordsPage />} />
+              <Route path="/records/:regionId/:categoryId" element={<RecordsPage />} />
+              <Route path="/record/:id" element={<RecordViewerPage />} />
+              <Route path="/tracking" element={<TrackingPage />} />
+              <Route path="/timeline" element={<TimelinePage />} />
+              <Route path="/visit-pack" element={<SharingPage />} />
+              <Route path="/sharing" element={<SharingPage />} />
+              <Route path="/reminders" element={<RemindersPage />} />
+              <Route path="/pack/:id" element={<PackDetailPage />} />
+              <Route
+                path="*"
+                element={
+                  <EmptyState
+                    title="Page not found"
+                    description="The page you followed could not be found."
+                    action={
+                      <Link to="/">
+                        <Button variant="primary">Return to Overview</Button>
+                      </Link>
+                    }
+                  />
+                }
+              />
+            </Routes>
+          </AppShell>
+        }
+      />
+    </Routes>
   )
 }
 

@@ -298,7 +298,7 @@ def build_medivault_reminder_workflow(
         "template_context_variables": {
             "internal_call_id": "REM-CALL-001",
             "reminder_id": "rem-001",
-            "patient_first_name": "Aarav",
+            "patient_first_name": "Anjali",
             "reminder_type": "medicine",
             "reminder_title": "Morning blood pressure tablet",
             "reminder_spoken_detail": "Please take your scheduled morning tablet with water.",
@@ -336,7 +336,7 @@ def build_medivault_reminder_workflow(
             "turn_start_strategy": "min_words",
             "turn_start_min_words": 2,
             "turn_stop_strategy": "turn_analyzer",
-            "dictionary": "MediVault, tablet, dawai, BP, blood sugar, morning, evening, Aarav, Priya",
+            "dictionary": "MediVault, tablet, dawai, BP, blood sugar, morning, evening, Anjali, Priya",
             "context_compaction_enabled": False,
             "tts_cache_enabled": True,
             "call_dispositions": [

@@ -65,7 +65,7 @@ describe('end-to-end MediVault QA flows', () => {
     renderApp(['/tracking'])
 
     await user.click(screen.getByRole('button', { name: /Add reading/i }))
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await screen.findByRole('region', { name: 'Add reading' })
     await user.type(within(dialog).getByLabelText(/Systolic/i), '126')
     await user.click(within(dialog).getByRole('button', { name: 'Save reading' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
@@ -79,6 +79,26 @@ describe('end-to-end MediVault QA flows', () => {
 
     await user.click(screen.getByRole('link', { name: 'Home' }))
     expect(await screen.findByRole('button', { name: 'Chest, 3 records' })).toBeInTheDocument()
+  })
+
+  test('switches metric inline, updates the home KPI, and links to its history', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: /^Add reading for Blood pressure/ }))
+    const editor = screen.getByRole('region', { name: 'Add reading' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(within(editor).getByRole('button', { name: 'Weight' }))
+    await user.type(within(editor).getByLabelText(/Weight/), '71.25')
+    await user.click(within(editor).getByRole('button', { name: 'Save reading' }))
+    expect(screen.getByRole('button', { name: /Add reading for Weight, latest 71.25 kg/ })).toBeInTheDocument()
+
+    const chart = screen.getByRole('group', { name: 'Chart metric' })
+    await user.click(within(chart).getByRole('button', { name: 'Weight' }))
+    expect(screen.getByLabelText('Weight trend chart in kg')).toBeInTheDocument()
+    const timeline = screen.getByRole('list', { name: 'Recent timeline entries' })
+    await user.click(within(timeline).getByRole('link', { name: /Weight 71.25 kg/ }))
+    expect(screen.getByRole('heading', { name: 'Readings' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Weight trend chart in kg')).toBeInTheDocument()
   })
 
   test('Cardiology visit pack suggests d1+d2 only, strips m2 private note, ignores later edit, expires on +2h', async () => {
